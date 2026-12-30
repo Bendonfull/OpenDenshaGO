@@ -15,6 +15,7 @@ class RadarReleaseTests(unittest.TestCase):
  def test_actual_limit_unchanged(self):
   g=self.game(12);g.s=505;before=g.limit();g.state();self.assertEqual(g.limit(),before);self.assertEqual(before,30)
  def test_last_release_retained(self):
-  g=self.game(12);g.s=600;self.assertEqual(g.state()['restrictions'],[])
+  g=self.game(12);g.s=600;self.assertAlmostEqual(g.state()['restrictions'][0]['distance'],512+g.train['length']-600)
+  g.s=512+g.train['length'];self.assertEqual(g.state()['restrictions'],[])
   g.route.segments[-1]['limit']=80;g.s=0
   self.assertTrue(g.state()['restrictions'][0]['release'])

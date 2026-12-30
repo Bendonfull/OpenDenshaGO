@@ -1,0 +1,71 @@
+{
+  "model": "高鐵 700T",
+  "cars": 12,
+  "length": 304,
+  "operating_max_kmh": 300,
+  "theoretical_max_kmh": 315,
+  "power_notch_limits_kmh": [
+    40,
+    85,
+    130,
+    175,
+    220,
+    265,
+    315
+  ],
+  "acceleration_mps2": 0.5555555555555556,
+  "service_brake_mps2": 0.75,
+  "emergency_brake_mps2": 1.05,
+  "curve": {
+    "tilt_system": "無車體傾斜",
+    "tilt_enabled": false,
+    "max_tilt_deg": 0,
+    "comfort_lateral_mps2": 0.8,
+    "max_unbalanced_mps2": 0.8
+  },
+  "notes": "最大加速度依官方每秒 2 km/h 換算；煞車為模擬值。 曲線橫向加速度上限皆為遊戲模擬值；超高依路線區段設定。",
+  "derailment": {
+    "limit_ratio": 1.45,
+    "minimum_excess_kmh": 35,
+    "absolute_speed_ratio": 1.2,
+    "note": "遊戲事故門檻，非實車安全極限；瞬間超過即結束遊戲"
+  },
+  "sound_profile": "hsr",
+  "safety_systems": [
+    "ATS-S",
+    "ATS-P",
+    "ATC",
+    "ATP"
+  ],
+  "recommended_safety": "ATC",
+  "safety_preset": {
+    "operator": "台灣高鐵／ATC 虛擬燈色",
+    "aspect_speeds": {
+      "yellow": 70,
+      "double_yellow": 170,
+      "yellow_green": 230,
+      "white": 30
+    },
+    "note": "車型／營運系統的可編輯遊戲預設；ATC 色燈為虛擬速度級，非實車地面燈色規格。臺鐵黃燈參考 60 km/h；JR 在來線採黃 45、雙黃 25、黃綠 65 km/h。"
+  },
+  "empty_mass_t": 547.2,
+  "reference_mass_t": 626.7,
+  "passenger_capacity": 1060,
+  "max_passengers": 2120,
+  "passenger_mass_kg": 75,
+  "doors_per_side": 24,
+  "flow_per_door": 1.0,
+  "adhesion_profile": {
+    "powered_fraction": 0.5
+  },
+  "load_model_note": "0.3.1 可編輯遊戲估算值；空重／容量／動力軸比例非實車規格。既有加減速視為參考載重性能，僅路線明確啟用天氣與載重時使用。",
+  "appearance": {
+    "stripe": "#ed8026",
+    "doors": 2,
+    "roof": "#f2f1ea",
+    "nose_m": 7.5,
+    "body": "#f2f3f1",
+    "width_m": 3.14,
+    "height_m": 3.69
+  }
+}

@@ -1,0 +1,38 @@
+import {Window} from 'happy-dom';
+import {fileURLToPath} from 'node:url';import vm from 'node:vm';import fs from 'node:fs';import assert from 'node:assert/strict';
+const root=fileURLToPath(new URL('../static/',import.meta.url));const w=new Window({url:'http://127.0.0.1:8765',settings:{disableCSSFileLoading:true,disableJavaScriptFileLoading:true}});
+w.document.write(fs.readFileSync(root+'index.html','utf8').replace(/<script[^>]*>[\s\S]*?<\/script>/g,''));
+const ctx=new Proxy({createLinearGradient:()=>({addColorStop(){}})}, {get:(o,k)=>o[k]||(()=>{})});
+w.HTMLCanvasElement.prototype.getContext=()=>ctx;
+for(const el of w.document.querySelectorAll('canvas')){Object.defineProperty(el,'clientWidth',{get:()=>850});Object.defineProperty(el,'clientHeight',{get:()=>510});el.getBoundingClientRect=()=>({left:0,top:0,width:850,height:510});el.setPointerCapture=()=>{};el.hasPointerCapture=()=>false;el.releasePointerCapture=()=>{}}
+w.Option=function(text,value){const o=w.document.createElement('option');o.textContent=text;o.value=value;return o};
+w.requestAnimationFrame=()=>0;w.setTimeout=()=>1;w.clearTimeout=()=>{};w.confirm=()=>true;
+const fixture=JSON.parse(fs.readFileSync(new URL('ui_fixture.json',import.meta.url)));
+w.fetch=async(url,options)=>({ok:true,json:async()=>url.endsWith('/init')?structuredClone(fixture):url.endsWith('/state')?structuredClone(fixture.state):({profile:[],length:0})});
+const context=vm.createContext(w);for(const file of ['geometry.js','scenery.js','app.js','elevation.js','editor.js','processing.js'])vm.runInContext(fs.readFileSync(root+file,'utf8'),context,{filename:file});
+await w.init();assert.equal(w.document.querySelector('#toast').textContent,'');
+
+let count=0;const check=(name,fn)=>{fn();count++;console.log('PASS '+name)};
+await w.tab('editor');
+vm.runInContext("draft.start_station={name:'S',center:300,stop_enabled:true};draft.segments=[{length:100,mode:'elevated',offset:10},{length:100,mode:'ground',offset:0},{length:100,mode:'ground',offset:0}];selectedSegments.clear();selectedSegments.add(0);selectedSegments.add(1);fillEditor()",context);
+w.document.querySelector('#batchHeightMode').value='elevated';w.document.querySelector('#batchHeightMode').onchange();
+check('relative height visible',()=>assert.equal(w.document.querySelector('#batchOffset').disabled,false));
+w.document.querySelector('#batchOffset').value='17.25';w.document.querySelector('#applyHeightMode').click();
+check('batch updates same and different modes; unselected unchanged',()=>assert.equal(vm.runInContext('JSON.stringify(draft.segments.map(s=>s.offset))',context),'[17.25,17.25,0]'));
+w.document.querySelector('#batchHeightMode').value='underground';w.document.querySelector('#batchHeightMode').onchange();w.document.querySelector('#batchOffset').value='-32.5';w.document.querySelector('#applyHeightMode').click();
+check('underground negative offsets',()=>assert.equal(vm.runInContext('draft.segments[1].offset',context),-32.5));
+w.document.querySelector('#batchOffset').value='5';w.document.querySelector('#applyHeightMode').click();
+check('invalid underground sign rejected atomically',()=>assert.equal(vm.runInContext('draft.segments[0].offset',context),-32.5));
+w.document.querySelector('#originStop').click();
+check('origin pass switch persists',()=>assert.equal(vm.runInContext('draft.start_station.stop_enabled',context),false));
+w.document.querySelector('#originName').value='S2';w.document.querySelector('#originName').dispatchEvent(new w.Event('change',{bubbles:true}));
+check('origin name edit preserves pass setting',()=>assert.equal(vm.runInContext('draft.start_station.stop_enabled',context),false));
+vm.runInContext("route={start_station:{name:'S',center:100,stop_enabled:false},stations:[{name:'A',center:500},{name:'B',center:900,stop_enabled:false},{name:'C',center:1200,stop_enabled:false}]};state.service_direction='forward';renderStartStations()",context);
+check('start menu excludes stations beyond last stop',()=>assert.deepEqual([...w.document.querySelector('#startStation').options].map(o=>o.textContent),['S']));
+vm.runInContext("state.service_direction='backward';renderStartStations()",context);
+check('reverse start menu respects origin passing',()=>assert.deepEqual([...w.document.querySelector('#startStation').options].map(o=>o.textContent),['C','B']));
+vm.runInContext("state.can_continue=true;state.is_loop=true;state.can_lap=false;update()",context);
+check('early terminal disables next lap',()=>assert.equal(w.document.querySelector('#nextLap').disabled,true));
+check('updated tutorial',()=>{const t=w.document.querySelector('#help').textContent;assert.ok(t.includes(JSON.parse(fs.readFileSync(new URL('../package.json',import.meta.url))).version));assert.ok(t.includes('最後一個'));assert.ok(t.includes('相對地面高度'))});
+console.log(`${count} focused DOM checks passed`);
+for(let i=0;i<30;i++)await Promise.resolve();await w.happyDOM.close();

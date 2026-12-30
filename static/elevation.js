@@ -15,6 +15,7 @@ function elevationSample(s){
  return g?RailGeometry.heightAt(draft,g,s):null;
 }
 function drawElevation(){
+ if($('workshop-panel-segments')?.hidden && window.openWorkshopSection)return;
  const [c,w,h]=fitCanvas($('elevation'));c.fillStyle='#0d1821';c.fillRect(0,0,w,h);
  if(!preview.length){$('elevationReadout').textContent='尚無軌道，請先繪製路線';return;}
  const v=elevationRange(),end=v.start+v.span,left=62,right=w-16,top=35,bottom=h-32;

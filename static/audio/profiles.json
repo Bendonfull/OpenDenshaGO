@@ -1,0 +1,1414 @@
+{
+  "metro": {
+    "base": 90,
+    "harmonic": 2.02
+  },
+  "emu": {
+    "base": 65,
+    "harmonic": 2.98
+  },
+  "highspeed": {
+    "base": 115,
+    "harmonic": 1.51
+  },
+  "danhai": {
+    "family": "metro",
+    "wheel_m": 0.65,
+    "gear_ratio": 6.4,
+    "pinion_teeth": 15,
+    "power_stages": [
+      [
+        0,
+        1080,
+        0
+      ],
+      [
+        8,
+        1510,
+        0
+      ],
+      [
+        24,
+        0,
+        15
+      ],
+      [
+        38,
+        0,
+        9
+      ]
+    ],
+    "brake_stages": [
+      [
+        0,
+        1150,
+        0
+      ],
+      [
+        22,
+        0,
+        15
+      ],
+      [
+        41,
+        0,
+        9
+      ]
+    ],
+    "carrier_mix": 0.42,
+    "brake_hz": 1780,
+    "rolling_hz": 720,
+    "contact_hz": 125,
+    "tyre": false
+  },
+  "wenhu": {
+    "family": "metro",
+    "wheel_m": 0.94,
+    "gear_ratio": 9.1,
+    "pinion_teeth": 14,
+    "power_stages": [
+      [
+        0,
+        540,
+        0
+      ],
+      [
+        13,
+        760,
+        0
+      ],
+      [
+        27,
+        0,
+        15
+      ],
+      [
+        42,
+        0,
+        9
+      ]
+    ],
+    "brake_stages": [
+      [
+        0,
+        480,
+        0
+      ],
+      [
+        16,
+        700,
+        0
+      ],
+      [
+        32,
+        0,
+        9
+      ]
+    ],
+    "carrier_mix": 0.52,
+    "brake_hz": 1150,
+    "rolling_hz": 470,
+    "contact_hz": 80,
+    "tyre": true
+  },
+  "e259": {
+    "family": "emu",
+    "wheel_m": 0.86,
+    "gear_ratio": 5.6471,
+    "pinion_teeth": 17,
+    "power_stages": [
+      [
+        0,
+        680,
+        0
+      ],
+      [
+        14,
+        920,
+        0
+      ],
+      [
+        28,
+        0,
+        15
+      ],
+      [
+        53,
+        0,
+        9
+      ]
+    ],
+    "brake_stages": [
+      [
+        0,
+        620,
+        0
+      ],
+      [
+        23,
+        0,
+        21
+      ],
+      [
+        52,
+        0,
+        9
+      ]
+    ],
+    "carrier_mix": 0.47,
+    "brake_hz": 1680,
+    "rolling_hz": 610,
+    "contact_hz": 108,
+    "tyre": false
+  },
+  "c381": {
+    "family": "metro",
+    "wheel_m": 0.85,
+    "gear_ratio": 6.31,
+    "pinion_teeth": 15,
+    "power_stages": [
+      [
+        0,
+        800,
+        0
+      ],
+      [
+        18,
+        0,
+        27
+      ],
+      [
+        32,
+        0,
+        15
+      ],
+      [
+        47,
+        0,
+        9
+      ]
+    ],
+    "brake_stages": [
+      [
+        0,
+        760,
+        0
+      ],
+      [
+        13,
+        0,
+        27
+      ],
+      [
+        29,
+        0,
+        15
+      ],
+      [
+        45,
+        0,
+        9
+      ]
+    ],
+    "carrier_mix": 0.72,
+    "brake_hz": 2050,
+    "rolling_hz": 660,
+    "contact_hz": 152,
+    "tyre": false
+  },
+  "puyuma": {
+    "family": "emu",
+    "wheel_m": 0.86,
+    "gear_ratio": 5.1,
+    "pinion_teeth": 17,
+    "power_stages": [
+      [
+        0,
+        650,
+        0
+      ],
+      [
+        9,
+        990,
+        0
+      ],
+      [
+        26,
+        0,
+        21
+      ],
+      [
+        48,
+        0,
+        9
+      ]
+    ],
+    "brake_stages": [
+      [
+        0,
+        610,
+        0
+      ],
+      [
+        13,
+        920,
+        0
+      ],
+      [
+        29,
+        0,
+        15
+      ],
+      [
+        55,
+        0,
+        9
+      ]
+    ],
+    "carrier_mix": 0.55,
+    "brake_hz": 1840,
+    "rolling_hz": 590,
+    "contact_hz": 120,
+    "tyre": false
+  },
+  "osaka30000": {
+    "family": "metro",
+    "wheel_m": 0.86,
+    "gear_ratio": 6.19,
+    "pinion_teeth": 16,
+    "power_stages": [
+      [
+        0,
+        1000,
+        0
+      ],
+      [
+        26,
+        0,
+        9
+      ],
+      [
+        37,
+        0,
+        3
+      ]
+    ],
+    "brake_stages": [
+      [
+        0,
+        1000,
+        0
+      ],
+      [
+        23,
+        0,
+        9
+      ],
+      [
+        34,
+        0,
+        3
+      ]
+    ],
+    "carrier_mix": 0.76,
+    "brake_hz": 2230,
+    "rolling_hz": 760,
+    "contact_hz": 166,
+    "tyre": false
+  },
+  "emu900": {
+    "family": "emu",
+    "wheel_m": 0.86,
+    "gear_ratio": 5.73,
+    "pinion_teeth": 16,
+    "power_stages": [
+      [
+        0,
+        675,
+        0
+      ],
+      [
+        10,
+        995,
+        0
+      ],
+      [
+        24,
+        0,
+        21
+      ],
+      [
+        47,
+        0,
+        9
+      ]
+    ],
+    "brake_stages": [
+      [
+        0,
+        650,
+        0
+      ],
+      [
+        12,
+        930,
+        0
+      ],
+      [
+        27,
+        0,
+        15
+      ],
+      [
+        51,
+        0,
+        9
+      ]
+    ],
+    "carrier_mix": 0.63,
+    "brake_hz": 1940,
+    "rolling_hz": 790,
+    "contact_hz": 112,
+    "tyre": false
+  },
+  "e235": {
+    "family": "emu",
+    "wheel_m": 0.86,
+    "gear_ratio": 7.07,
+    "pinion_teeth": 14,
+    "power_stages": [
+      [
+        0,
+        1040,
+        0
+      ],
+      [
+        22,
+        0,
+        27
+      ],
+      [
+        35,
+        0,
+        15
+      ],
+      [
+        52,
+        0,
+        9
+      ]
+    ],
+    "brake_stages": [
+      [
+        0,
+        1090,
+        0
+      ],
+      [
+        18,
+        0,
+        27
+      ],
+      [
+        34,
+        0,
+        15
+      ],
+      [
+        48,
+        0,
+        9
+      ]
+    ],
+    "carrier_mix": 0.43,
+    "brake_hz": 2180,
+    "rolling_hz": 690,
+    "contact_hz": 148,
+    "tyre": false
+  },
+  "tra": {
+    "family": "emu",
+    "wheel_m": 0.86,
+    "gear_ratio": 5.7,
+    "pinion_teeth": 17,
+    "power_stages": [
+      [
+        0,
+        1420,
+        0
+      ],
+      [
+        20,
+        0,
+        27
+      ],
+      [
+        37,
+        0,
+        15
+      ],
+      [
+        58,
+        0,
+        9
+      ]
+    ],
+    "brake_stages": [
+      [
+        0,
+        1320,
+        0
+      ],
+      [
+        19,
+        0,
+        27
+      ],
+      [
+        35,
+        0,
+        15
+      ],
+      [
+        56,
+        0,
+        9
+      ]
+    ],
+    "carrier_mix": 0.34,
+    "brake_hz": 1740,
+    "rolling_hz": 620,
+    "contact_hz": 135,
+    "tyre": false
+  },
+  "hsr": {
+    "family": "highspeed",
+    "wheel_m": 0.86,
+    "gear_ratio": 2.79,
+    "pinion_teeth": 27,
+    "power_stages": [
+      [
+        0,
+        420,
+        0
+      ],
+      [
+        23,
+        620,
+        0
+      ],
+      [
+        45,
+        0,
+        15
+      ],
+      [
+        90,
+        0,
+        9
+      ]
+    ],
+    "brake_stages": [
+      [
+        0,
+        390,
+        0
+      ],
+      [
+        18,
+        570,
+        0
+      ],
+      [
+        42,
+        0,
+        15
+      ],
+      [
+        80,
+        0,
+        9
+      ]
+    ],
+    "carrier_mix": 0.6,
+    "brake_hz": 1480,
+    "rolling_hz": 560,
+    "contact_hz": 94,
+    "tyre": false
+  },
+  "n700s": {
+    "family": "highspeed",
+    "wheel_m": 0.86,
+    "gear_ratio": 2.79,
+    "pinion_teeth": 29,
+    "power_stages": [
+      [
+        0,
+        470,
+        0
+      ],
+      [
+        18,
+        730,
+        0
+      ],
+      [
+        52,
+        0,
+        15
+      ],
+      [
+        90,
+        0,
+        9
+      ]
+    ],
+    "brake_stages": [
+      [
+        0,
+        455,
+        0
+      ],
+      [
+        29,
+        680,
+        0
+      ],
+      [
+        64,
+        0,
+        9
+      ]
+    ],
+    "carrier_mix": 0.36,
+    "brake_hz": 1590,
+    "rolling_hz": 490,
+    "contact_hz": 82,
+    "tyre": false
+  },
+  "shinkansen": {
+    "family": "highspeed",
+    "wheel_m": 0.86,
+    "gear_ratio": 2.645,
+    "pinion_teeth": 31,
+    "power_stages": [
+      [
+        0,
+        560,
+        0
+      ],
+      [
+        26,
+        840,
+        0
+      ],
+      [
+        55,
+        0,
+        15
+      ],
+      [
+        98,
+        0,
+        9
+      ]
+    ],
+    "brake_stages": [
+      [
+        0,
+        510,
+        0
+      ],
+      [
+        21,
+        775,
+        0
+      ],
+      [
+        62,
+        0,
+        15
+      ],
+      [
+        96,
+        0,
+        9
+      ]
+    ],
+    "carrier_mix": 0.48,
+    "brake_hz": 1390,
+    "rolling_hz": 535,
+    "contact_hz": 89,
+    "tyre": false
+  },
+  "krtc": {
+    "family": "metro",
+    "wheel_m": 0.85,
+    "gear_ratio": 6.5,
+    "pinion_teeth": 16,
+    "power_stages": [
+      [
+        0,
+        510,
+        0
+      ],
+      [
+        8,
+        640,
+        0
+      ],
+      [
+        21,
+        0,
+        19
+      ],
+      [
+        43,
+        0,
+        11
+      ],
+      [
+        60,
+        0,
+        7
+      ]
+    ],
+    "brake_stages": [
+      [
+        0,
+        530,
+        0
+      ],
+      [
+        14,
+        0,
+        19
+      ],
+      [
+        34,
+        0,
+        13
+      ],
+      [
+        55,
+        0,
+        8
+      ]
+    ],
+    "carrier_mix": 0.48,
+    "motor_order": 4.5,
+    "motor_mix": 0.23,
+    "gear_mix": 0.42,
+    "coast_gear_mix": 0.093,
+    "brake_hz": 1480,
+    "rolling_hz": 590,
+    "contact_hz": 112,
+    "tyre": false
+  },
+  "e353": {
+    "family": "emu",
+    "wheel_m": 0.86,
+    "gear_ratio": 5.647058823529412,
+    "pinion_teeth": 17,
+    "power_stages": [
+      [
+        0,
+        1060,
+        0
+      ],
+      [
+        19,
+        0,
+        9
+      ],
+      [
+        39,
+        0,
+        3
+      ],
+      [
+        66,
+        0,
+        1
+      ]
+    ],
+    "brake_stages": [
+      [
+        0,
+        890,
+        0
+      ],
+      [
+        14,
+        0,
+        9
+      ],
+      [
+        37,
+        0,
+        3
+      ],
+      [
+        68,
+        0,
+        1
+      ]
+    ],
+    "carrier_mix": 0.51,
+    "motor_order": 6,
+    "motor_mix": 0.3,
+    "gear_mix": 0.12,
+    "coast_gear_mix": 0.09,
+    "brake_hz": 1590,
+    "rolling_hz": 630,
+    "contact_hz": 126,
+    "motor_slip_hz": 2.2,
+    "tyre": false,
+    "brake_chopper_hz": 840,
+    "brake_chopper_mix": 0.11
+  },
+  "keisei_ae": {
+    "family": "emu",
+    "wheel_m": 0.86,
+    "gear_ratio": 4.89,
+    "pinion_teeth": 18,
+    "power_stages": [
+      [
+        0,
+        725,
+        0
+      ],
+      [
+        23,
+        0,
+        15
+      ],
+      [
+        43,
+        0,
+        9
+      ],
+      [
+        68,
+        0,
+        3
+      ],
+      [
+        103,
+        0,
+        1
+      ]
+    ],
+    "brake_stages": [
+      [
+        0,
+        650,
+        0
+      ],
+      [
+        21,
+        0,
+        15
+      ],
+      [
+        39,
+        0,
+        9
+      ],
+      [
+        65,
+        0,
+        3
+      ],
+      [
+        99,
+        0,
+        1
+      ]
+    ],
+    "carrier_mix": 0.56,
+    "motor_order": 6,
+    "motor_mix": 0.25,
+    "gear_mix": 0.16,
+    "coast_gear_mix": 0.11,
+    "brake_hz": 1410,
+    "rolling_hz": 585,
+    "contact_hz": 119,
+    "motor_slip_hz": 2.2,
+    "tyre": false
+  },
+  "e233_1000": {
+    "family": "emu",
+    "wheel_m": 0.86,
+    "gear_ratio": 6.06,
+    "pinion_teeth": 16,
+    "power_stages": [
+      [
+        0,
+        1010,
+        0
+      ],
+      [
+        31,
+        0,
+        3
+      ],
+      [
+        54,
+        0,
+        1
+      ]
+    ],
+    "brake_stages": [
+      [
+        0,
+        1010,
+        0
+      ],
+      [
+        25,
+        0,
+        3
+      ],
+      [
+        49,
+        0,
+        1
+      ]
+    ],
+    "carrier_mix": 0.57,
+    "motor_order": 6,
+    "motor_mix": 0.35,
+    "gear_mix": 0.12,
+    "coast_gear_mix": 0.052,
+    "brake_hz": 1860,
+    "rolling_hz": 710,
+    "contact_hz": 154,
+    "motor_slip_hz": 2.2,
+    "tyre": false
+  },
+  "jr223_2000": {
+    "family": "emu",
+    "wheel_m": 0.86,
+    "gear_ratio": 6.53,
+    "pinion_teeth": 15,
+    "power_stages": [
+      [
+        0,
+        900,
+        0
+      ],
+      [
+        16,
+        0,
+        15
+      ],
+      [
+        31,
+        0,
+        9
+      ],
+      [
+        57,
+        0,
+        3
+      ],
+      [
+        92,
+        0,
+        1
+      ]
+    ],
+    "brake_stages": [
+      [
+        0,
+        760,
+        0
+      ],
+      [
+        13,
+        0,
+        15
+      ],
+      [
+        30,
+        0,
+        9
+      ],
+      [
+        50,
+        0,
+        3
+      ],
+      [
+        87,
+        0,
+        1
+      ]
+    ],
+    "carrier_mix": 0.61,
+    "motor_order": 6,
+    "motor_mix": 0.35,
+    "gear_mix": 0.19,
+    "coast_gear_mix": 0.082,
+    "brake_hz": 1630,
+    "rolling_hz": 756,
+    "contact_hz": 178,
+    "motor_slip_hz": 2.2,
+    "tyre": false
+  },
+  "jr225_100": {
+    "family": "emu",
+    "wheel_m": 0.86,
+    "gear_ratio": 6.53,
+    "pinion_teeth": 15,
+    "power_stages": [
+      [
+        0,
+        1180,
+        0
+      ],
+      [
+        25,
+        0,
+        9
+      ],
+      [
+        41,
+        0,
+        5
+      ],
+      [
+        72,
+        0,
+        3
+      ],
+      [
+        96,
+        0,
+        1
+      ]
+    ],
+    "brake_stages": [
+      [
+        0,
+        990,
+        0
+      ],
+      [
+        18,
+        0,
+        9
+      ],
+      [
+        36,
+        0,
+        5
+      ],
+      [
+        65,
+        0,
+        3
+      ],
+      [
+        91,
+        0,
+        1
+      ]
+    ],
+    "carrier_mix": 0.47,
+    "motor_order": 6,
+    "motor_mix": 0.28,
+    "gear_mix": 0.14,
+    "coast_gear_mix": 0.07,
+    "brake_hz": 1720,
+    "rolling_hz": 648,
+    "contact_hz": 151,
+    "motor_slip_hz": 2.2,
+    "tyre": false
+  },
+  "jr323": {
+    "family": "emu",
+    "wheel_m": 0.86,
+    "gear_ratio": 6.53,
+    "pinion_teeth": 15,
+    "power_stages": [
+      [
+        0,
+        1740,
+        0
+      ],
+      [
+        23,
+        0,
+        9
+      ],
+      [
+        42,
+        0,
+        3
+      ],
+      [
+        65,
+        0,
+        1
+      ]
+    ],
+    "brake_stages": [
+      [
+        0,
+        1510,
+        0
+      ],
+      [
+        16,
+        0,
+        9
+      ],
+      [
+        35,
+        0,
+        3
+      ],
+      [
+        59,
+        0,
+        1
+      ]
+    ],
+    "carrier_mix": 0.24,
+    "motor_order": 6,
+    "motor_mix": 0.21,
+    "gear_mix": 0.098,
+    "coast_gear_mix": 0.036,
+    "brake_hz": 1580,
+    "rolling_hz": 675,
+    "contact_hz": 165,
+    "motor_slip_hz": 2.2,
+    "tyre": false
+  },
+  "toei5500": {
+    "family": "metro",
+    "wheel_m": 0.86,
+    "gear_ratio": 5.65,
+    "pinion_teeth": 17,
+    "power_stages": [
+      [
+        0,
+        980,
+        0,
+        23
+      ],
+      [
+        17,
+        0,
+        15
+      ],
+      [
+        36,
+        0,
+        5
+      ],
+      [
+        65,
+        0,
+        1
+      ]
+    ],
+    "brake_stages": [
+      [
+        0,
+        860,
+        0,
+        21
+      ],
+      [
+        14,
+        0,
+        15
+      ],
+      [
+        31,
+        0,
+        5
+      ],
+      [
+        56,
+        0,
+        1
+      ]
+    ],
+    "carrier_mix": 0.4,
+    "motor_order": 6,
+    "motor_mix": 0.23,
+    "gear_mix": 0.1,
+    "coast_gear_mix": 0.028,
+    "brake_hz": 1610,
+    "rolling_hz": 630,
+    "contact_hz": 169,
+    "motor_slip_hz": 2.2,
+    "tyre": false
+  },
+  "ginza1000": {
+    "family": "metro",
+    "wheel_m": 0.86,
+    "gear_ratio": 6.31,
+    "pinion_teeth": 16,
+    "power_stages": [
+      [
+        0,
+        820,
+        0
+      ],
+      [
+        8,
+        1450,
+        0
+      ],
+      [
+        19,
+        0,
+        15
+      ],
+      [
+        38,
+        0,
+        3
+      ]
+    ],
+    "brake_stages": [
+      [
+        0,
+        720,
+        0
+      ],
+      [
+        9,
+        1290,
+        0
+      ],
+      [
+        18,
+        0,
+        15
+      ],
+      [
+        36,
+        0,
+        3
+      ]
+    ],
+    "carrier_mix": 0.53,
+    "motor_order": 6,
+    "motor_mix": 0.3,
+    "gear_mix": 0.1,
+    "coast_gear_mix": 0.023,
+    "brake_hz": 2050,
+    "rolling_hz": 775,
+    "contact_hz": 156,
+    "motor_slip_hz": 0,
+    "tyre": false
+  },
+  "marunouchi2000": {
+    "family": "metro",
+    "wheel_m": 0.86,
+    "gear_ratio": 6.21,
+    "pinion_teeth": 16,
+    "power_stages": [
+      [
+        0,
+        1730,
+        0
+      ],
+      [
+        12,
+        2040,
+        0
+      ],
+      [
+        23,
+        0,
+        12
+      ],
+      [
+        45,
+        0,
+        3
+      ]
+    ],
+    "brake_stages": [
+      [
+        0,
+        1540,
+        0
+      ],
+      [
+        9,
+        1850,
+        0
+      ],
+      [
+        20,
+        0,
+        12
+      ],
+      [
+        41,
+        0,
+        3
+      ]
+    ],
+    "carrier_mix": 0.28,
+    "motor_order": 6,
+    "motor_mix": 0.24,
+    "gear_mix": 0.092,
+    "coast_gear_mix": 0.029,
+    "brake_hz": 1930,
+    "rolling_hz": 680,
+    "contact_hz": 147,
+    "motor_slip_hz": 0,
+    "tyre": false
+  },
+  "e5h5": {
+    "family": "highspeed",
+    "wheel_m": 0.86,
+    "gear_ratio": 2.6451612903225805,
+    "pinion_teeth": 31,
+    "power_stages": [
+      [
+        0,
+        870,
+        0
+      ],
+      [
+        31,
+        0,
+        21
+      ],
+      [
+        71,
+        0,
+        15
+      ],
+      [
+        120,
+        0,
+        9
+      ],
+      [
+        209,
+        0,
+        3
+      ]
+    ],
+    "brake_stages": [
+      [
+        0,
+        740,
+        0
+      ],
+      [
+        23,
+        0,
+        21
+      ],
+      [
+        53,
+        0,
+        15
+      ],
+      [
+        103,
+        0,
+        9
+      ],
+      [
+        191,
+        0,
+        3
+      ]
+    ],
+    "carrier_mix": 0.37,
+    "motor_order": 6,
+    "motor_mix": 0.24,
+    "gear_mix": 0.12,
+    "coast_gear_mix": 0.062,
+    "brake_hz": 1110,
+    "rolling_hz": 540,
+    "contact_hz": 112,
+    "motor_slip_hz": 2.2,
+    "tyre": false
+  },
+  "c341": {
+    "family": "metro",
+    "wheel_m": 0.85,
+    "gear_ratio": 6.32,
+    "pinion_teeth": 16,
+    "power_stages": [
+      [
+        0,
+        635,
+        0,
+        8
+      ],
+      [
+        11,
+        1025,
+        0
+      ],
+      [
+        24,
+        0,
+        15
+      ],
+      [
+        41,
+        0,
+        5
+      ],
+      [
+        58,
+        0,
+        3
+      ]
+    ],
+    "brake_stages": [
+      [
+        0,
+        570,
+        0,
+        10
+      ],
+      [
+        9,
+        865,
+        0
+      ],
+      [
+        18,
+        0,
+        15
+      ],
+      [
+        37,
+        0,
+        5
+      ],
+      [
+        54,
+        0,
+        3
+      ]
+    ],
+    "carrier_mix": 0.58,
+    "motor_order": 6,
+    "motor_mix": 0.36,
+    "gear_mix": 0.17,
+    "coast_gear_mix": 0.033,
+    "brake_hz": 1880,
+    "rolling_hz": 690,
+    "contact_hz": 155,
+    "motor_slip_hz": 2.2,
+    "tyre": false
+  }
+}

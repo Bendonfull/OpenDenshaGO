@@ -1,0 +1,28 @@
+import readFleet from './read_fleet.cjs';
+import {Window} from 'happy-dom';import vm from 'node:vm';import fs from 'node:fs';import assert from 'node:assert/strict';import {fileURLToPath} from 'node:url';
+const root=fileURLToPath(new URL('../static/',import.meta.url)),w=new Window({url:'http://127.0.0.1:8765',settings:{disableCSSFileLoading:true,disableJavaScriptFileLoading:true}});
+w.document.write(fs.readFileSync(root+'index.html','utf8').replace(/<script[^>]*>[\s\S]*?<\/script>/g,''));
+const paints=[],ctx=new Proxy({createLinearGradient:()=>({addColorStop(){}}),stroke(){paints.push(this.strokeStyle)},fill(){paints.push(this.fillStyle)}},{get:(o,k)=>o[k]||(()=>{})});w.HTMLCanvasElement.prototype.getContext=()=>ctx;
+w.Option=function(text,value){const o=w.document.createElement('option');o.textContent=text;o.value=value;return o};w.requestAnimationFrame=()=>0;w.setTimeout=()=>1;w.clearTimeout=()=>{};w.confirm=()=>true;
+const fixture=JSON.parse(fs.readFileSync(new URL('ui_fixture.json',import.meta.url)));fixture.trains=readFleet();for(const t of Object.values(fixture.trains)){t.name=t.model+'・'+t.cars+' 節編組';t.vmax=t.operating_max_kmh;t.accel=t.acceleration_mps2;t.brake=t.service_brake_mps2;t.emergency=t.emergency_brake_mps2;t.lateral=t.curve.comfort_lateral_mps2;}w.fetch=async url=>({ok:true,json:async()=>url.endsWith('/init')?structuredClone(fixture):url.endsWith('/state')?structuredClone(fixture.state):{profile:[],length:0}});
+const context=vm.createContext(w),run=code=>vm.runInContext(code,context),el=id=>w.document.getElementById(id),snapshot=()=>JSON.parse(run('JSON.stringify(draft)'));
+for(const file of ['geometry.js','station_layout.js','track_network.js','connection_guidance.js','scenery.js','track_plan.js','app.js','elevation.js','editor.js','connection_guidance_editor.js','station_scene_editor.js','track_layout_editor.js','track_plan_view.js'])vm.runInContext(fs.readFileSync(root+file,'utf8'),context,{filename:file});
+await w.init();run('currentTab="editor";fillEditor()');let count=0;const check=(name,fn)=>{fn();console.log('PASS '+name);count++};
+function change(node,value){if(node.type==='checkbox')node.checked=value;else node.value=value;node.dispatchEvent(new w.Event('change',{bubbles:true}));}
+
+const demo=JSON.parse(fs.readFileSync(new URL('../routes/example/車站與月台/月台與過站軌道用途.json',import.meta.url)));
+run('draft='+JSON.stringify(demo)+';editorAccepted();fillEditor()');change(el('stationSceneStation'),'0');
+const field=id=>w.document.querySelector('[data-track-usage="'+id+'"]');
+check('every T track exposes exactly both, platform and pass usages',()=>{for(const id of ['T0','T1','T2','T3'])assert.deepEqual(Array.from(field(id).options).map(o=>o.value),['both','platform','pass']);assert.equal(field('T0').value,'platform');assert.equal(field('T2').value,'pass')});
+check('editor map preview filters a platform preference at a pass station',()=>{const st=run('getEditorTrackPlan().scene.platforms.find(s=>s.center===2000)');assert.equal(st._activeId,'T2');const p=st._platformSurfaces.find(p=>p.id==='P1');assert.ok(Math.abs(p.left-1.8-(-12.7))<1e-8)});
+change(field('T0'),'both');const edited=snapshot();el('undoEdit').click();check('changing a main-track usage supports undo and redo',()=>{assert.equal(field('T0').value,'platform');el('redoEdit').click();assert.deepEqual(snapshot(),edited)});
+change(field('T1'),'pass');check('attached-track usage does not alter direction candidate checkboxes',()=>{assert.equal(snapshot().stations[0].station_scene.tracks[0].usage,'pass');assert.deepEqual(snapshot().stations[0].station_scene.stopping_tracks,demo.stations[0].station_scene.stopping_tracks)});el('undoEdit').click();
+run('window.savedRoute=null;download=(name,text)=>{window.savedRoute={name,text}}');el('save').click();const saved=JSON.parse(w.savedRoute.text);await el('load').onchange({target:{files:[new w.File([JSON.stringify(saved)],'usage.json',{type:'application/json'})],value:'usage.json'}});
+check('usage settings survive JSON export and reload',()=>{assert.equal(saved.version,'0.4.2.1');assert.deepEqual(snapshot().stations[0].station_scene,saved.stations[0].station_scene);assert.equal(field('T0').value,'both');assert.equal(field('T2').value,'pass')});
+run('route=clone(draft);profile=RailGeometry.profile(route);state.service_direction="forward";state.service_stations=clone(draft.stations);state.service_stations[0].station_scene.resolved_tracks={forward:"T2"};sceneryProfile=null;sceneryStations=null;window.previousScene=getScenery()');
+check('runtime track resolution overrides a fixed editor preference in scenery',()=>{assert.equal(run('previousScene.platforms[0]._activeId'),'T2');assert.equal(run('previousScene.drivingPosition(2000).offset'),-1.8)});
+run('state.service_station_updates=[{center:2000,stop_enabled:true,track_revision:1,platform_side:"right",station_scene:{...clone(state.service_stations[0].station_scene),resolved_tracks:{forward:"T0"}}}];update();window.nextScene=getScenery()');
+check('incident station updates rebuild the scene and move to the new selected track',()=>{assert.notEqual(run('nextScene===previousScene'),true);assert.equal(run('nextScene.platforms[0]._activeId'),'T0');assert.equal(run('nextScene.drivingPosition(2000).offset'),-5)});
+run('update()');check('unchanged station revisions do not rebuild the scenery on every poll',()=>assert.equal(run('getScenery()===nextScene'),true));
+check('runtime updates leave editor preferences and route usage fields unchanged',()=>assert.deepEqual(snapshot().stations[0].station_scene,saved.stations[0].station_scene));
+console.log(`${count} track-usage editor and incident rendering checks passed`);await new Promise(r=>setImmediate(r));await w.happyDOM.close();

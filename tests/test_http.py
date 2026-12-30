@@ -27,7 +27,11 @@ class HTTPTests(unittest.TestCase):
             for _ in range(5):post('api/command',{'command':'power'})
             time.sleep(.6);self.assertGreater(get('api/state')['speed'],1)
             post('api/command',{'command':'emergency'})
-            time.sleep(.7);self.assertEqual(get('api/state')['speed'],0)
+            deadline=time.monotonic()+2
+            state=get('api/state')
+            while state['speed']>0 and time.monotonic()<deadline:
+                time.sleep(.05);state=get('api/state')
+            self.assertEqual(state['speed'],0)
             post('api/command',{'command':'release'})
             data=post('api/coordinates',{'coordinates':[[121.5,25],[121.5,25.02],[121.52,25.02]],'radius':300})
             loaded=post('api/load',{'route':data['route'],'train':'hsr'})

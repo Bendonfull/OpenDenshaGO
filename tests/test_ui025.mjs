@@ -1,0 +1,53 @@
+import {Window} from 'happy-dom';
+import {fileURLToPath} from 'node:url';import vm from 'node:vm';import fs from 'node:fs';import assert from 'node:assert/strict';
+const root=fileURLToPath(new URL('../static/',import.meta.url)),w=new Window({url:'http://127.0.0.1:8765',settings:{disableCSSFileLoading:true,disableJavaScriptFileLoading:true}});
+w.document.write(fs.readFileSync(root+'index.html','utf8').replace(/<script[^>]*>[\s\S]*?<\/script>/g,''));
+const ctx=new Proxy({createLinearGradient:()=>({addColorStop(){}})}, {get:(o,k)=>o[k]||(()=>{})});w.HTMLCanvasElement.prototype.getContext=()=>ctx;
+w.Option=function(text,value){const o=w.document.createElement('option');o.textContent=text;o.value=value;return o};w.requestAnimationFrame=()=>0;w.setTimeout=()=>1;w.clearTimeout=()=>{};w.confirm=()=>true;
+class Param{constructor(v=0){this.value=v}setValueAtTime(v){this.value=v}setTargetAtTime(v){assert.ok(Number.isFinite(v));this.value=v}exponentialRampToValueAtTime(v){this.value=v}}
+class AudioNode{constructor(){this.gain=new Param(1);this.frequency=new Param(440);this.playbackRate=new Param(1);this.started=false;this.stopped=false}connect(n){return n}disconnect(){}start(){this.started=true}stop(time){if(time!=null){this.endAt=time;return}this.stopped=true;this.onended?.()}}
+class Context{constructor(){this.sampleRate=100;this.currentTime=0;this.state='suspended';this.destination=new AudioNode()}createGain(){return new AudioNode()}createOscillator(){return new AudioNode()}createBiquadFilter(){return new AudioNode()}createBufferSource(){return new AudioNode()}createBuffer(channels,length){return {getChannelData:()=>new Float32Array(length)}}resume(){this.state='running';return Promise.resolve()}decodeAudioData(){return Promise.resolve({sample:true})}}
+w.AudioContext=Context;let speech=[],cancelled=0;w.SpeechSynthesisUtterance=function(text){this.text=text};w.speechSynthesis={getVoices:()=>[{lang:'zh-TW'},{lang:'ja-JP'},{lang:'en-US'}],speak:s=>speech.push(s),cancel:()=>cancelled++};
+const fixture=JSON.parse(fs.readFileSync(new URL('ui_fixture.json',import.meta.url)));fixture.state.session_id='test-service';fixture.state.event_seq=0;fixture.state.announcements={};
+let batch={session_id:'test-service',seq:0,events:[]},missingSample=false;
+w.fetch=async(url,options)=>({ok:!missingSample,json:async()=>url.includes('/events?')?structuredClone(batch):url.endsWith('profiles.json')?{metro:{base:90,harmonic:2}}:url.endsWith('/init')?structuredClone(fixture):url.endsWith('/state')||url.endsWith('/mode')?structuredClone(fixture.state):{profile:[],length:0},arrayBuffer:async()=>new ArrayBuffer(4)});
+const context=vm.createContext(w),run=code=>vm.runInContext(code,context);for(const file of ['geometry.js','scenery.js','audio.js','announcer.js','objects.js','app.js','elevation.js','editor.js','processing.js','subtitle.js','media.js','announcement_editor.js','object_editor.js'])vm.runInContext(fs.readFileSync(root+file,'utf8'),context,{filename:file});w.removeEventListener('DOMContentLoaded',w.init);await w.init();
+let count=0;const check=(name,fn)=>{fn();count++;console.log('PASS '+name)};
+const el=id=>w.document.getElementById(id),snapshot=()=>JSON.parse(run('JSON.stringify(draft)'));
+const change=(id,value)=>{el(id).value=String(value);el(id).dispatchEvent(new w.Event('change',{bubbles:true}));};
+run("currentTab='editor';fillEditor()");
+check('legacy editor creates stable IDs and schema 2',()=>{const d=snapshot();assert.equal(d.schema_version,2);assert.ok(d.segments.every(s=>s.id));assert.ok(d.stations.every(s=>s.id))});
+el('addSignal').click();const signalId=snapshot().objects[0].id;
+check('new signal has editable defaults and anchor',()=>{const o=snapshot().objects[0];assert.equal(o.kind,'signal');assert.equal(o.aspect,'red');assert.ok(o.anchor.segment_id);assert.equal(el('objectId').textContent,signalId)});
+change('object_name','測試出發');change('objectType','departure');change('object_control','manual');change('object_aspect','green');change('object_direction','both');change('object_s',600);
+check('signal fields write through without losing ID',()=>{const o=snapshot().objects[0];assert.equal(o.id,signalId);assert.equal(o.name,'測試出發');assert.equal(o.s,600);assert.equal(o.control,'manual');assert.equal(o.aspect,'green');assert.equal(o.direction,'both')});
+el('copyObject').click();
+check('copy has independent ID and moves 10 metres',()=>{const [a,b]=snapshot().objects;assert.notEqual(a.id,b.id);assert.equal(b.s,a.s+10)});
+el('deleteObject').click();check('delete removes selected object',()=>assert.equal(snapshot().objects.length,1));
+el('undoEdit').click();check('object deletion supports undo',()=>assert.equal(snapshot().objects.length,2));el('redoEdit').click();
+check('object deletion supports redo',()=>assert.equal(snapshot().objects.length,1));
+el('addSign').click();change('object_s',1200);change('object_value',45);change('objectType','speed_warning');
+check('sign fields retain speed value',()=>{const o=snapshot().objects[1];assert.equal(o.value,45);assert.equal(o.type,'speed_warning');assert.equal(o.s,1200)});
+const before=snapshot();change('object_s',-10);check('out of route position rejected without draft change',()=>assert.deepEqual(snapshot(),before));
+run('selectedSegments.clear();selectedSegments.add(0)');el('batchLimit').value='55';el('applyBatchLimit').click();
+check('batch speed only modifies selected segments',()=>{const d=snapshot();assert.equal(d.segments[0].limit,55);for(let i=1;i<d.segments.length;i++)assert.equal(d.segments[i].limit,before.segments[i].limit)});
+el('batchLimit').value='57';el('applyBatchLimit').click();check('batch invalid step rejected',()=>assert.equal(snapshot().segments[0].limit,55));
+el('clearBatchLimit').click();check('batch clear restores automatic limit',()=>assert.equal(snapshot().segments[0].limit,null));el('undoEdit').click();check('batch clear undo restores prior manual limit',()=>assert.equal(snapshot().segments[0].limit,55));
+// Use an isolated route for deterministic geometry edits through the real transaction hook.
+run("draft=RailObjects.ensure({lat:25,lon:121,segments:[{id:'a',length:1000,radius:0,mode:'ground'},{id:'b',length:1000,radius:0,mode:'ground'}],stations:[],terrain:[[0,0],[3000,0]],objects:[{id:'o',kind:'signal',type:'block',name:'O',s:1250,direction:'both',side:'left',height:3,aspect:'red',control:'manual',anchor:{segment_id:'b',offset_m:250}}]});fillEditor()");
+run('mutate(()=>{draft.segments[1].length=2000})');check('segment length edit follows fraction of anchored segment',()=>assert.equal(snapshot().objects[0].s,1500));
+run('const beforePrepend=clone(draft);draft=G.prepend(draft,300,0);transaction(beforePrepend)');check('prepend shifts object chainage while keeping identity',()=>{assert.equal(snapshot().objects[0].s,1800);assert.equal(snapshot().objects[0].id,'o')});
+el('undoEdit').click();check('prepend undo restores object together with route',()=>assert.equal(snapshot().objects[0].s,1500));
+run('mutate(()=>draft.segments.splice(1,1))');check('deleting anchored segment marks orphan instead of silently moving',()=>assert.equal(snapshot().objects[0].anchor.orphaned,true));
+run("focusObject('o')");change('object_s',400);check('explicit reposition repairs orphan',()=>{assert.equal(snapshot().objects[0].s,400);assert.equal(snapshot().objects[0].anchor.orphaned,undefined)});
+let downloaded;w.captureDownload=(name,text)=>{downloaded={name,text}};run('download=window.captureDownload');await el('save').onclick();
+check('download stores schema IDs and event reservation',()=>{const d=JSON.parse(downloaded.text);assert.equal(d.version,JSON.parse(fs.readFileSync(new URL('../package.json',import.meta.url),'utf8')).version);assert.equal(d.schema_version,2);assert.equal(d.objects[0].id,'o');assert.ok(Array.isArray(d.event_definitions))});
+change('objectFilter','sign');check('object list filter excludes signals',()=>assert.equal(el('objectList').children.length,0));change('objectFilter','');
+check('object list returns when filter clears',()=>assert.equal(el('objectList').children.length,1));
+el('layer_signal').checked=false;el('layer_signal').dispatchEvent(new w.Event('change'));check('signal layer can hide independently',()=>assert.equal(run('objectLayers.signal'),false));
+run("route=clone(draft);state.wayside=[{...draft.objects[0],s:state.s+200}];updateWayside(state)");check('manual panel and monitor use live service objects',()=>{assert.equal(el('manualSignal').options.length,1);assert.match(el('waysideStatus').textContent,/200 m/)});
+const incoming=snapshot();incoming.segments[0].length=1200;incoming.objects[0].s=400;incoming.objects[0].anchor={segment_id:incoming.segments[0].id,offset_m:400};
+await el('load').onchange({target:{files:[{text:async()=>JSON.stringify(incoming)}],value:'route.json'}});
+check('reimporting authoritative JSON never remaps positions against prior draft',()=>assert.equal(snapshot().objects[0].s,400));
+check('DOM IDs unique and object panels present',()=>{const ids=[...w.document.querySelectorAll('[id]')].map(e=>e.id);assert.equal(new Set(ids).size,ids.length);assert.ok(el('checkRoute'));assert.ok(el('objectForm'))});
+console.log(`${count} 0.2.5 DOM checks passed`);for(let i=0;i<100;i++)await Promise.resolve();await w.happyDOM.close();

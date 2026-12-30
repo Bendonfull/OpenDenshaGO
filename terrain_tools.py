@@ -3,6 +3,7 @@ import argparse,csv,io,json,math
 from pathlib import Path
 from xml.sax.saxutils import escape
 from engine import Route,number,MAX_TERRAIN
+from terrain_processing import SIDE_OFFSETS,side_points,store_sides
 
 def export_route(data,kind='geojson',spacing=25):
     route=Route(data,editing=True);spacing=number(spacing,1,1000)
@@ -10,8 +11,15 @@ def export_route(data,kind='geojson',spacing=25):
     if count+len(route.ends)+1>MAX_TERRAIN:raise ValueError('採樣點過多，請增加採樣間距')
     distances=sorted(set([min(i*spacing,route.length) for i in range(count+1)]+route.ends))
     points=[route.point(s) for s in distances]
+    if kind=='corridor':
+        for p in points:p['offset_m']=0
+        for i,p in enumerate(side_points(route,spacing)):
+            points.append(dict(p,offset_m=SIDE_OFFSETS[i%len(SIDE_OFFSETS)]))
+        if len(points)>MAX_TERRAIN:
+            raise ValueError('採樣超過 200000 點，請調高間距至 100 m 或以上')
+        kind='geojson'
     if kind=='geojson':
-        obj=dict(type='FeatureCollection',features=[dict(type='Feature',properties=dict(s=round(p['s'],6),sample_id=i),geometry=dict(type='Point',coordinates=[p['lon'],p['lat']])) for i,p in enumerate(points)])
+        obj=dict(type='FeatureCollection',features=[dict(type='Feature',properties=dict(s=round(p['s'],6),sample_id=i,**({'offset_m':p['offset_m']} if 'offset_m' in p else {})),geometry=dict(type='Point',coordinates=[p['lon'],p['lat']])) for i,p in enumerate(points)])
         return dict(text=json.dumps(obj,ensure_ascii=False),extension='geojson',mime='application/geo+json',count=len(points))
     if kind=='kml':
         coords=' '.join(f"{p['lon']:.10f},{p['lat']:.10f},0" for p in points)
@@ -28,9 +36,22 @@ def convert_csv(text,z_column='',s_column='s',route_length=None):
     zkey=next((fields[k] for k in candidates if k in fields),None)
     if not skey or not zkey:raise ValueError('CSV 需包含 s 與地面高程欄位（z／elevation／SAMPLE_1），或指定高程欄名')
     values=[]
+    lateral={}
+    offset=fields.get('offset_m')
     for index,row in enumerate(reader,2):
-        if len(values)>=MAX_TERRAIN:raise ValueError('高程資料超過 200000 點')
+        if index>MAX_TERRAIN+1:raise ValueError('高程資料超過 200000 點')
         try:
+            if offset:
+                d=number(row[offset],-400,400)
+                if d:
+                    if d not in SIDE_OFFSETS:raise ValueError()
+                    s=number(row[skey],0,1e7)
+                    if route_length is not None and s>route_length+.01:raise ValueError()
+                    line=lateral.setdefault(s,{})
+                    if d in line:raise ValueError()
+                    z=(row[zkey] or '').strip()
+                    line[d]=number(z,-500,9000) if z and z.lower() not in ('null','nan','-9999') else None
+                    continue
             if row.get(skey,'').strip()=='' or row.get(zkey,'').strip()=='':raise ValueError()
             values.append([number(row[skey],0,1e7),number(row[zkey],-500,9000)])
         except (ValueError,TypeError,AttributeError):raise ValueError(f'第 {index} 列里程或高程缺失／無效，請檢查 DEM NoData 或欄位')
@@ -38,7 +59,15 @@ def convert_csv(text,z_column='',s_column='s',route_length=None):
     if len(values)<2 or any(b[0]<=a[0] for a,b in zip(values,values[1:])):raise ValueError('需至少兩個不同里程；不可重複')
     if route_length is not None and (values[0][0]>.01 or values[-1][0]<route_length-.01):raise ValueError('高程採樣需涵蓋路線起點 0 m 至終點，請用同一路線重新採樣')
     out=io.StringIO();writer=csv.writer(out);writer.writerow(['s','z']);writer.writerows(values)
-    return dict(terrain=values,csv=out.getvalue(),count=len(values),z_column=zkey)
+    result=dict(terrain=values,csv=out.getvalue(),count=len(values),z_column=zkey)
+    if lateral:
+        pts=[dict(s=s) for s in sorted(lateral) for d in SIDE_OFFSETS]
+        store_sides(result,pts,[lateral[s].get(d) for s in sorted(lateral) for d in SIDE_OFFSETS],'QGIS')
+        out=io.StringIO();writer=csv.writer(out);writer.writerow(['s','offset_m','z'])
+        writer.writerows((s,0,z) for s,z in values)
+        writer.writerows((s,d,z) for s in sorted(lateral) for d,z in lateral[s].items())
+        result['csv']=out.getvalue()
+    return result
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description='將 QGIS DEM 採樣 CSV 轉成 OpenDenshaGO s,z CSV（高程單位須為公尺）')

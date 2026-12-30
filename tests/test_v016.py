@@ -34,7 +34,7 @@ class V016(unittest.TestCase):
  def test_continue_guard(self):
   with self.assertRaises(ValueError):continue_service(create_game(fixture()))
  def test_biarc_simplification_station_and_absolute_height(self):
-  d=json.loads(next((ROOT/'routes/osm').glob('*板南*')).read_text());d['terrain']=[[0,10],[10000,100],[40000,20]]
+  d=json.loads(next((ROOT/'tests/fixtures/legacy_routes/osm').glob('*板南*')).read_text());d['terrain']=[[0,10],[10000,100],[40000,20]]
   r=Route(d,editing=True)
   for seg,raw in zip(r.segments,d['segments']):raw.update(mode='absolute',z_start=r._height(seg,0),z_end=r._height(seg,seg['length']))
   out=simplify_route(d,20);self.assertTrue(out['changed']);self.assertLess(out['stats']['after'],out['stats']['before']/2);self.assertLess(out['stats']['station_shift'],.001)
@@ -44,7 +44,7 @@ class V016(unittest.TestCase):
   out=simplify_route(fixture(),500);self.assertFalse(out['changed'])
 
  def test_new_route_pack_and_loop_continuation(self):
-  files=list((ROOT/'routes/new_016').glob('*.json'));self.assertEqual(len(files),5)
+  files=list((ROOT/'tests/fixtures/legacy_routes/new_016').glob('*.json'));self.assertEqual(len(files),5)
   for f in files:
    d=json.loads(f.read_text());self.assertIsNone(d['global_limit']);self.assertTrue(all(s.get('limit') is None for s in d['segments']))
    for direction in ['forward','backward']:

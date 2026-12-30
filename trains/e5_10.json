@@ -1,0 +1,72 @@
+{
+  "model": "JR 東日本 E5 新幹線",
+  "cars": 10,
+  "length": 253,
+  "operating_max_kmh": 320,
+  "theoretical_max_kmh": 360,
+  "power_notch_limits_kmh": [
+    40,
+    80,
+    120,
+    160,
+    200,
+    240,
+    280,
+    360
+  ],
+  "acceleration_mps2": 0.475,
+  "service_brake_mps2": 0.8,
+  "emergency_brake_mps2": 1.1,
+  "curve": {
+    "tilt_system": "空氣彈簧車體傾斜",
+    "tilt_enabled": true,
+    "max_tilt_deg": 1.5,
+    "comfort_lateral_mps2": 0.74,
+    "max_unbalanced_mps2": 0.98
+  },
+  "notes": "實車 10 輛 8M2T 版本；既有 16 輛自訂車型另行保留。 加減速、載重、檔位與事故門檻為遊戲設定，來源見 TRAIN_PARAMETERS.md。",
+  "derailment": {
+    "limit_ratio": 1.55,
+    "minimum_excess_kmh": 40,
+    "absolute_speed_ratio": 1.22,
+    "note": "遊戲事故門檻，非實車安全極限；瞬間超過即結束遊戲"
+  },
+  "sound_profile": "e5h5",
+  "safety_systems": [
+    "ATS-S",
+    "ATS-P",
+    "ATC",
+    "ATP"
+  ],
+  "recommended_safety": "ATC",
+  "safety_preset": {
+    "operator": "JR 東日本 E5 新幹線",
+    "aspect_speeds": {
+      "yellow": 75,
+      "double_yellow": 160,
+      "yellow_green": 230,
+      "white": 30
+    },
+    "note": "車型／營運系統的可編輯遊戲預設；ATC 色燈為虛擬速度級，非實車地面燈色規格。臺鐵黃燈參考 60 km/h；JR 在來線採黃 45、雙黃 25、黃綠 65 km/h。"
+  },
+  "empty_mass_t": 450,
+  "reference_mass_t": 504.825,
+  "passenger_capacity": 731,
+  "max_passengers": 841,
+  "passenger_mass_kg": 75,
+  "doors_per_side": 20,
+  "flow_per_door": 1,
+  "adhesion_profile": {
+    "powered_fraction": 0.8
+  },
+  "load_model_note": "參考總重採滿載估算，乘客上限、動力比例與上下車流量以遊戲模擬。",
+  "appearance": {
+    "stripe": "#e05b9a",
+    "doors": 2,
+    "roof": "#208c83",
+    "nose_m": 12,
+    "body": "#f2f3f1",
+    "width_m": 3.14,
+    "height_m": 3.69
+  }
+}

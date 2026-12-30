@@ -1,0 +1,33 @@
+import readFleet from './read_fleet.cjs';
+import {Window} from 'happy-dom';import vm from 'node:vm';import fs from 'node:fs';import assert from 'node:assert/strict';import {fileURLToPath} from 'node:url';
+const root=fileURLToPath(new URL('../static/',import.meta.url)),w=new Window({url:'http://127.0.0.1:8765',settings:{disableCSSFileLoading:true,disableJavaScriptFileLoading:true}});
+w.document.write(fs.readFileSync(root+'index.html','utf8').replace(/<script[^>]*>[\s\S]*?<\/script>/g,''));
+const paints=[],ctx=new Proxy({createLinearGradient:()=>({addColorStop(){}}),stroke(){paints.push(this.strokeStyle)},fill(){paints.push(this.fillStyle)}},{get:(o,k)=>o[k]||(()=>{})});w.HTMLCanvasElement.prototype.getContext=()=>ctx;
+w.Option=function(text,value){const o=w.document.createElement('option');o.textContent=text;o.value=value;return o};w.requestAnimationFrame=()=>0;w.setTimeout=()=>1;w.clearTimeout=()=>{};w.confirm=()=>true;
+const fixture=JSON.parse(fs.readFileSync(new URL('ui_fixture.json',import.meta.url)));fixture.trains=readFleet();for(const t of Object.values(fixture.trains)){t.name=t.model+'・'+t.cars+' 節編組';t.vmax=t.operating_max_kmh;t.accel=t.acceleration_mps2;t.brake=t.service_brake_mps2;t.emergency=t.emergency_brake_mps2;t.lateral=t.curve.comfort_lateral_mps2;}w.fetch=async url=>({ok:true,json:async()=>url.endsWith('/init')?structuredClone(fixture):url.endsWith('/state')?structuredClone(fixture.state):{profile:[],length:0}});
+const context=vm.createContext(w),run=code=>vm.runInContext(code,context),el=id=>w.document.getElementById(id),snapshot=()=>JSON.parse(run('JSON.stringify(draft)'));
+for(const file of ['geometry.js','station_layout.js','track_network.js','connection_guidance.js','scenery.js','track_plan.js','app.js','elevation.js','editor.js','connection_guidance_editor.js','station_scene_editor.js','track_layout_editor.js','track_plan_view.js'])vm.runInContext(fs.readFileSync(root+file,'utf8'),context,{filename:file});
+await w.init();run('currentTab="editor";fillEditor()');let count=0;const check=(name,fn)=>{fn();console.log('PASS '+name);count++};
+function change(node,value){if(node.type==='checkbox')node.checked=value;else node.value=value;node.dispatchEvent(new w.Event('change',{bubbles:true}));}
+
+const demo=JSON.parse(fs.readFileSync(new URL('../routes/example/軌道與銜接/軌道水平基準與緩和銜接.json',import.meta.url)));
+run('draft='+JSON.stringify(demo)+';editorAccepted();fillEditor()');
+const pos=id=>Number(el('trackLayoutCross').querySelector('[data-track-id="'+id+'"]').getAttribute('data-offset-m'));
+check('legacy/default alignment stays centered and the preview shows real horizontal positions',()=>{assert.equal(el('trackReference').value,'center');assert.equal(el('trackShift').value,'0');assert.equal(pos('L1'),-4.5);assert.equal(pos('L2'),0);assert.equal(pos('L3'),4.5)});
+change(el('trackReference'),'L3');check('select any rail as zero before applying the form',()=>{assert.equal(pos('L1'),-9);assert.equal(pos('L3'),0);assert.equal(snapshot().track_layout.reference_track,'center')});
+change(el('trackShift'),'2.5');check('numeric displacement is added after the zero-rail anchor',()=>{assert.equal(pos('L3'),2.5);assert.equal(pos('L1'),-6.5)});
+el('trackRangeStart').value='2';el('trackRangeEnd').value='3';el('trackSelectRange').click();el('trackApplySelected').click();
+check('batch applies anchor and displacement only to selected segments',()=>{const d=snapshot();for(const i of [1,2]){assert.equal(d.segments[i].track_layout.reference_track,'L3');assert.equal(d.segments[i].track_layout.shift_m,2.5)}assert.equal(d.track_layout.reference_track,'center');assert.equal(d.segments[3].track_layout.shift_m,6)});
+check('the map cache rebuilds a position-only smooth transition',()=>{assert.ok(run('getEditorTrackPlan().scene.network.windows.some(w=>w.a.count===w.b.count && RailTrackNetwork.groupShift(w.a)!==RailTrackNetwork.groupShift(w.b))'));assert.equal(run('getEditorTrackPlan().scene.network.railOffset("L3",1800)'),2.5)});
+const edited=snapshot();el('undoEdit').click();el('redoEdit').click();check('undo redo retains exact horizontal placement metadata',()=>assert.deepEqual(snapshot(),edited));
+w.document.querySelector('[data-load-track="1"]').click();check('loading a segment shows its saved anchor and numeric displacement',()=>{assert.equal(el('trackReference').value,'L3');assert.equal(el('trackShift').value,'2.5');assert.equal(pos('L3'),2.5)});
+change(el('trackPreset'),'2');check('reducing track count safely clamps the selected zero rail',()=>{assert.equal(el('trackReference').value,'L2');assert.equal(pos('L2'),2.5)});
+change(el('trackShift'),'1001');check('out-of-range displacements do not modify the route',()=>{assert.deepEqual(snapshot(),edited);assert.equal(el('trackShift').value,'2.5')});
+el('trackLoadGlobal').click();change(el('trackReference'),'L1');change(el('trackShift'),'-3');el('trackApplyAll').click();
+check('global apply clears segment overrides and keeps the chosen zero rail and shift',()=>{const d=snapshot();assert.equal(d.track_layout.reference_track,'L1');assert.equal(d.track_layout.shift_m,-3);assert.ok(d.segments.every(s=>!s.track_layout));assert.equal(pos('L1'),-3);assert.equal(pos('L3'),6)});
+change(el('trackReference'),'center');change(el('trackShift'),'0');el('trackApplySelected').click();el('trackResetSelected').click();
+check('reset selected inherits the global reference and shift',()=>{assert.ok(snapshot().segments.every(s=>!s.track_layout));assert.equal(run('getEditorTrackPlan().scene.network.railOffset("L1",1800)'),-3)});
+run('window.savedRoute=null;download=(name,text)=>{window.savedRoute={name,text}}');el('save').click();const saved=JSON.parse(w.savedRoute.text);
+await el('load').onchange({target:{files:[new w.File([JSON.stringify(saved)],'alignment.json',{type:'application/json'})],value:'alignment.json'}});
+check('JSON export and reimport persist placement and use the current version',()=>{assert.equal(saved.version,'0.4.2.1');assert.deepEqual(snapshot().track_layout,saved.track_layout);assert.equal(el('trackReference').value,'L1');assert.equal(el('trackShift').value,'-3');assert.equal(pos('L1'),-3)});
+console.log(`${count} 0.3.2.3c horizontal-alignment editor checks passed`);await new Promise(r=>setImmediate(r));await w.happyDOM.close();

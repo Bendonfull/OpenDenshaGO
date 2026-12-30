@@ -1,0 +1,68 @@
+{
+  "model": "高雄捷運 Siemens Modular Metro",
+  "cars": 3,
+  "length": 65.45,
+  "operating_max_kmh": 80,
+  "theoretical_max_kmh": 90,
+  "power_notch_limits_kmh": [
+    20,
+    38,
+    58,
+    90
+  ],
+  "acceleration_mps2": 1.0,
+  "service_brake_mps2": 1.0,
+  "emergency_brake_mps2": 1.3,
+  "curve": {
+    "tilt_system": "無車體傾斜",
+    "tilt_enabled": false,
+    "max_tilt_deg": 0,
+    "comfort_lateral_mps2": 0.65,
+    "max_unbalanced_mps2": 0.65
+  },
+  "notes": "高雄捷運紅線／橘線高運量電聯車，DM＋T＋DM。車長、最高營運速度、起步加速度與緊急減速度參照公開規格。常用減速度與曲線橫向加速度採遊戲估算。",
+  "derailment": {
+    "limit_ratio": 1.65,
+    "minimum_excess_kmh": 25,
+    "absolute_speed_ratio": 1.25,
+    "note": "遊戲事故門檻，非實車安全極限；瞬間超過即結束遊戲"
+  },
+  "sound_profile": "krtc",
+  "safety_systems": [
+    "ATS-S",
+    "ATS-P",
+    "ATC",
+    "ATP"
+  ],
+  "recommended_safety": "ATC",
+  "safety_preset": {
+    "operator": "高雄捷運／紅橘線",
+    "aspect_speeds": {
+      "yellow": 25,
+      "double_yellow": 40,
+      "yellow_green": 60,
+      "white": 25
+    },
+    "note": "以遊戲 ATC 預設模擬。速度級沿用遊戲的高運量參數，實車採距離碼防護。"
+  },
+  "empty_mass_t": 120,
+  "reference_mass_t": 176.25,
+  "passenger_capacity": 750,
+  "max_passengers": 1005,
+  "passenger_mass_kg": 75,
+  "doors_per_side": 12,
+  "flow_per_door": 1.0,
+  "adhesion_profile": {
+    "powered_fraction": 0.6666666666666666
+  },
+  "load_model_note": "每車每側 4 門。750 人為遊戲參考載客量，設計上限為 1005 人。空重與載重性能為估算。",
+  "appearance": {
+    "stripe": "#e48732",
+    "doors": 4,
+    "roof": "#5d985d",
+    "nose_m": 0,
+    "body": "#bdc9ce",
+    "width_m": 2.78,
+    "height_m": 3.69
+  }
+}

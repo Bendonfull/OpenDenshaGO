@@ -1,0 +1,7 @@
+(function(root){
+'use strict';
+const esc=s=>escapeHTML(String(s));
+function form(route,vehicles,activeId){const cfg=route.connection_guidance||{},current=vehicles[activeId]||{},options=Object.entries(vehicles).map(([id,t])=>`<option value="${esc(id)}" ${cfg.train_id===id?'selected':''}>${esc(t.model||t.name)} · ${t.length}m</option>`).join('');return `<div class="fields connectionGuidance"><label>銜接參考車型<select data-guidance-train><option value="" ${!cfg.train_id?'selected':''}>跟隨試駕車型：${esc(current.model||current.name||activeId||'未選取')}</option>${options}</select></label><label>銜接設計速度 km/h（留白自動）<input type="number" min="5" max="400" step="1" data-guidance-speed value="${cfg.speed_kmh??''}" placeholder="依車型及路線限速"></label></div>`;}
+document.addEventListener('change',e=>{if(!e.target.matches?.('[data-guidance-train],[data-guidance-speed]'))return;const isTrain=e.target.hasAttribute('data-guidance-train'),value=e.target.value;if(!isTrain&&value!==''&&!e.target.checkValidity()){toast('設計速度須介於 5～400 km/h');return;}mutate(()=>{draft.connection_guidance={...draft.connection_guidance};if(isTrain){if(value)draft.connection_guidance.train_id=value;else delete draft.connection_guidance.train_id;}else {if(value==='')delete draft.connection_guidance.speed_kmh;else draft.connection_guidance.speed_kmh=Number(value);}if(!Object.keys(draft.connection_guidance).length)delete draft.connection_guidance;});});
+root.RailGuidanceControls={form};
+})(window);

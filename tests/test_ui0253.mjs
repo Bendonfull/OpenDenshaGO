@@ -1,0 +1,53 @@
+import {Window} from 'happy-dom';
+import {fileURLToPath} from 'node:url';import vm from 'node:vm';import fs from 'node:fs';import assert from 'node:assert/strict';
+const root=fileURLToPath(new URL('../static/',import.meta.url)),w=new Window({url:'http://127.0.0.1:8765',settings:{disableCSSFileLoading:true,disableJavaScriptFileLoading:true}});
+w.document.write(fs.readFileSync(root+'index.html','utf8').replace(/<script[^>]*>[\s\S]*?<\/script>/g,''));
+const ctx=new Proxy({createLinearGradient:()=>({addColorStop(){}})}, {get:(o,k)=>o[k]||(()=>{})});w.HTMLCanvasElement.prototype.getContext=()=>ctx;
+w.Option=function(text,value){const o=w.document.createElement('option');o.textContent=text;o.value=value;return o};w.requestAnimationFrame=()=>0;w.setTimeout=()=>1;w.clearTimeout=()=>{};w.confirm=()=>true;
+class Param{constructor(v=0){this.value=v}setValueAtTime(v){this.value=v}setTargetAtTime(v){assert.ok(Number.isFinite(v));this.value=v}exponentialRampToValueAtTime(v){this.value=v}}
+class AudioNode{constructor(){this.gain=new Param(1);this.frequency=new Param(440);this.playbackRate=new Param(1);this.started=false;this.stopped=false}connect(n){return n}disconnect(){}start(){this.started=true}stop(time){if(time!=null){this.endAt=time;return}this.stopped=true;this.onended?.()}}
+class Context{constructor(){this.sampleRate=100;this.currentTime=0;this.state='suspended';this.destination=new AudioNode()}createGain(){return new AudioNode()}createOscillator(){return new AudioNode()}createBiquadFilter(){return new AudioNode()}createBufferSource(){return new AudioNode()}createBuffer(channels,length){return {getChannelData:()=>new Float32Array(length)}}resume(){this.state='running';return Promise.resolve()}decodeAudioData(){return Promise.resolve({sample:true})}}
+w.AudioContext=Context;let speech=[],cancelled=0;w.SpeechSynthesisUtterance=function(text){this.text=text};w.speechSynthesis={getVoices:()=>[{lang:'zh-TW'},{lang:'ja-JP'},{lang:'en-US'}],speak:s=>speech.push(s),cancel:()=>cancelled++};
+const fixture=JSON.parse(fs.readFileSync(new URL('ui_fixture.json',import.meta.url)));fixture.state.session_id='test-service';fixture.state.event_seq=0;fixture.state.announcements={};
+let batch={session_id:'test-service',seq:0,events:[]},missingSample=false;
+w.fetch=async(url,options)=>({ok:!missingSample,json:async()=>url.includes('/events?')?structuredClone(batch):url.endsWith('profiles.json')?{metro:{base:90,harmonic:2}}:url.endsWith('/init')?structuredClone(fixture):url.endsWith('/state')||url.endsWith('/mode')?structuredClone(fixture.state):{profile:[],length:0},arrayBuffer:async()=>new ArrayBuffer(4)});
+const context=vm.createContext(w),run=code=>vm.runInContext(code,context);for(const file of ['geometry.js','scenery.js','audio.js','announcer.js','objects.js','app.js','elevation.js','editor.js','processing.js','subtitle.js','media.js','announcement_editor.js','object_editor.js'])vm.runInContext(fs.readFileSync(root+file,'utf8'),context,{filename:file});w.removeEventListener('DOMContentLoaded',w.init);await w.init();
+let count=0;const check=(name,fn)=>{fn();count++;console.log('PASS '+name)};
+const el=id=>w.document.getElementById(id),snapshot=()=>JSON.parse(run('JSON.stringify(draft)'));
+const change=(id,value)=>{el(id).value=String(value);el(id).dispatchEvent(new w.Event('change',{bubbles:true}));};
+run("currentTab='editor';fillEditor()");el('addSignal').click();
+check('new signal defaults to dynamic automatic control',()=>{assert.equal(snapshot().objects[0].control,'automatic');assert.equal(el('signalAutoFields').hidden,false);assert.ok(el('object_control').querySelector('option[value="automatic"]'));});
+change('objectType','departure');const stationId=snapshot().stations[0].id;change('object_linked_station_id',stationId);
+check('station association stores stable ID and survives JSON roundtrip',()=>{assert.equal(snapshot().objects[0].linked_station_id,stationId);assert.equal(el('object_linked_station_id').disabled,false);});
+change('object_control','fixed');
+check('fixed mode hides dynamic settings without deleting authored association',()=>{assert.equal(el('signalAutoFields').hidden,true);assert.equal(snapshot().objects[0].linked_station_id,stationId);});
+el('copyObject').click();change('object_control','manual');el('copyObject').click();change('object_control','automatic');
+const before=snapshot();el('enableAutoSignals').click();
+check('bulk conversion changes fixed signals and preserves manual ones',()=>{assert.deepEqual(snapshot().objects.map(o=>o.control),['automatic','manual','automatic']);});
+el('undoEdit').click();check('bulk conversion can be undone as one transaction',()=>assert.deepEqual(snapshot(),before));el('redoEdit').click();
+change('object_linked_station_id','');check('automatic position association removes explicit station ID',()=>assert.equal(snapshot().objects.at(-1).linked_station_id,undefined));
+let downloaded;w.captureDownload=(name,text)=>{downloaded={name,text}};run('download=window.captureDownload');el('save').click();
+check('download saves automatic modes and bindings with release version',()=>{const d=JSON.parse(downloaded.text);assert.equal(d.version,JSON.parse(fs.readFileSync(new URL('../package.json',import.meta.url),'utf8')).version);assert.equal(d.objects[0].control,'automatic');assert.equal(d.objects[0].linked_station_id,stationId);});
+run("route=clone(draft);state.service_direction='forward';state.elapsed=100;state.signal_overrides={};state.signal_override_until={};state.wayside=[{...route.objects[0],s:state.s+200,aspect:'red',aspect_source:'automatic',aspect_reason:'車門開啟／停留時間未滿'}];updateWayside(state)");
+check('monitor shows live automatic aspect and reason',()=>{assert.match(el('waysideStatus').textContent,/紅燈/);assert.match(el('waysideMeaning').textContent,/車門開啟/);assert.equal(el('manualSignal').options.length,3);});
+check('nearer adjacent and opposite aspects stay outside the cab readout',()=>{
+ run("state.wayside.unshift({kind:'signal',track_id:'T0',track_label:'T0 出發',on_path:false,s:state.s+50,aspect:'green',direction:'forward'},{kind:'signal',track_id:'T3',track_label:'T3 出發',on_path:false,s:state.s+25,aspect:'red',direction:'backward'});updateWayside(state)");
+ assert.match(el('waysideStatus').textContent,/紅燈/);
+ assert.match(el('parallelSignals').textContent,/T0 出發 綠燈/);
+ assert.doesNotMatch(el('parallelSignals').textContent,/T3/);
+ run('state.wayside.splice(0,2);updateWayside(state)');
+ assert.equal(el('parallelSignals').hidden,true);
+});
+const autoId=snapshot().objects[0].id,manualId=snapshot().objects[1].id;change('manualSignal',autoId);
+check('automatic signal selection shows timed override controls',()=>{assert.equal(el('signalDurationLabel').hidden,false);assert.match(el('setManualSignal').textContent,/臨時/);assert.equal(el('resetManualSignal').disabled,true);});
+const calls=[];const priorFetch=w.fetch;
+w.fetch=async(url,options)=>{if(!url.endsWith('/signal'))return priorFetch(url,options);const data=JSON.parse(options.body);calls.push(data);const next=JSON.parse(run('JSON.stringify(state)'));if(data.reset){delete next.signal_overrides[data.id];delete next.signal_override_until[data.id];}else{next.signal_overrides[data.id]=data.aspect;if(data.id===autoId)next.signal_override_until[data.id]=next.elapsed+data.seconds;}return {ok:true,json:async()=>next};};
+change('signalDuration',12);change('manualSignalAspect','green');await el('setManualSignal').onclick();
+check('temporary auto override includes session and duration and shows countdown',()=>{assert.equal(calls.at(-1).seconds,12);assert.equal(calls.at(-1).id,autoId);assert.equal(calls.at(-1).session_id,'test-service');assert.match(el('signalOverrideStatus').textContent,/12 模擬秒/);assert.equal(el('resetManualSignal').disabled,false);});
+await el('resetManualSignal').onclick();check('reset requests immediate return to automatic calculation',()=>{assert.equal(calls.at(-1).reset,true);assert.equal(el('resetManualSignal').disabled,true);assert.match(el('signalOverrideStatus').textContent,/自動控制中/);});
+change('signalDuration',0);const requests=calls.length;await el('setManualSignal').onclick();check('invalid automatic override duration is rejected before request',()=>assert.equal(calls.length,requests));
+change('manualSignal',manualId);check('manual control retains full-service semantics',()=>{assert.equal(el('signalDurationLabel').hidden,true);assert.equal(el('setManualSignal').textContent,'設定本班次燈號');});
+run("state.wayside=[];state.signal_overrides[route.objects[0].id]='yellow';state.signal_override_until[route.objects[0].id]=112");change('manualSignal',autoId);
+check('countdown remains accurate outside the scene rendering window',()=>assert.match(el('signalOverrideStatus').textContent,/12 模擬秒/));
+check('DOM IDs remain unique',()=>{const ids=[...w.document.querySelectorAll('[id]')].map(e=>e.id);assert.equal(new Set(ids).size,ids.length);});
+console.log(`${count} 0.2.5.3 DOM checks passed`);for(let i=0;i<100;i++)await Promise.resolve();await w.happyDOM.close();

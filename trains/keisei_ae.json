@@ -1,0 +1,70 @@
+{
+  "model": "京成 AE 形 Skyliner",
+  "cars": 8,
+  "length": 160,
+  "operating_max_kmh": 160,
+  "theoretical_max_kmh": 160,
+  "power_notch_limits_kmh": [
+    30,
+    58,
+    86,
+    112,
+    138,
+    160
+  ],
+  "acceleration_mps2": 0.555556,
+  "service_brake_mps2": 0.972222,
+  "emergency_brake_mps2": 1.25,
+  "curve": {
+    "tilt_system": "無車體傾斜",
+    "tilt_enabled": false,
+    "max_tilt_deg": 0,
+    "comfort_lateral_mps2": 0.74,
+    "max_unbalanced_mps2": 0.74
+  },
+  "notes": "第三代 Skyliner，採 8 輛約 160 m 的遊戲編組長。 加減速、載重、檔位與事故門檻為遊戲設定，來源見 TRAIN_PARAMETERS.md。",
+  "derailment": {
+    "limit_ratio": 1.65,
+    "minimum_excess_kmh": 25,
+    "absolute_speed_ratio": 1.25,
+    "note": "遊戲事故門檻，非實車安全極限；瞬間超過即結束遊戲"
+  },
+  "sound_profile": "keisei_ae",
+  "safety_systems": [
+    "ATS-S",
+    "ATS-P",
+    "ATC",
+    "ATP"
+  ],
+  "recommended_safety": "ATS-P",
+  "safety_preset": {
+    "operator": "京成 AE 形 Skyliner",
+    "aspect_speeds": {
+      "yellow": 45,
+      "double_yellow": 25,
+      "yellow_green": 65,
+      "white": 25
+    },
+    "note": "車型／營運系統的可編輯遊戲預設；ATC 色燈為虛擬速度級，非實車地面燈色規格。臺鐵黃燈參考 60 km/h；JR 在來線採黃 45、雙黃 25、黃綠 65 km/h。"
+  },
+  "empty_mass_t": 280,
+  "reference_mass_t": 309.85,
+  "passenger_capacity": 398,
+  "max_passengers": 458,
+  "passenger_mass_kg": 75,
+  "doors_per_side": 8,
+  "flow_per_door": 0.8,
+  "adhesion_profile": {
+    "powered_fraction": 0.75
+  },
+  "load_model_note": "參考總重採滿載估算，乘客上限、動力比例與上下車流量以遊戲模擬。",
+  "appearance": {
+    "stripe": "#345785",
+    "doors": 2,
+    "roof": "#1b3a54",
+    "nose_m": 3.1,
+    "body": "#f2f3f1",
+    "width_m": 2.78,
+    "height_m": 3.69
+  }
+}

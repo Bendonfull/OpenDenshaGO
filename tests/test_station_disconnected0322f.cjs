@@ -1,0 +1,24 @@
+'use strict';
+const assert=require('node:assert/strict'),N=require('../static/track_network.js'),L=require('../static/station_layout.js'),G=require('../static/geometry.js'),S=require('../static/scenery.js'),P=require('../static/track_plan.js'),C=require('../static/connection_guidance.js');
+const near=(a,b,tol=1e-6)=>assert.ok(Math.abs(a-b)<tol,`${a} != ${b}`),route=structuredClone(require('../routes/example/軌道與銜接/本線與他線不連接.json')),cfg=route.stations[0].station_scene,points=G.profile(route),f=S.create(points,route.stations,{route}),length=f.network.length;
+const stations=route.stations.map(st=>({...st,center:length-st.center})),r=S.create(points,stations,{route,direction:'backward'}),st=f.platforms[0],rst=r.platforms.find(st=>st.name===route.stations[0].name),frame=st._connectionFrame;
+assert.deepEqual(new Set(L.connectedTrackIds(cfg)),new Set(['T0','T2']));assert.equal(frame.linkTargets.before.T1,null);assert.equal(frame.linkTargets.after.T3,null);
+assert.equal(f.autoCrossovers.filter(c=>c.station.name===st.name).length,0,'other-line rails do not add automatic mainline crossovers');
+for(const id of ['T1','T3'])for(let s=st._trackStart;s<=st._trackEnd;s+=5){const rail=L.allTracks(cfg).find(t=>t.id===id),a=L.railPosition(st,id,s,'forward',frame),b=L.railPosition(rst,id,length-s,'backward',rst._connectionFrame);near(a.offset,rail.offset_m);near(a.level,rail.level_m);near(a.offset,-b.offset);near(a.level,b.level);}
+const nearest=L.nearestLinks(cfg,N.create(route),3000,240);assert.deepEqual(nearest.T1,{start:'none',end:'none'});assert.deepEqual(nearest.T3,{start:'none',end:'none'});
+for(const id of ['T0','T2'])for(const [s,side] of [[st._trackStart,'before'],[st._trackEnd,'after']])near(L.railPosition(st,id,s,'forward',frame).offset,frame.linkTargets[side][id].offset);
+const mixed=structuredClone(route),mc=mixed.stations[0].station_scene;mc.mainline_connections.track_links.T3={start:'none',end:'L1'};mc.stopping_tracks.forward=['T2','T3'];mc.active_tracks.forward='T2';
+const ms=S.create(points,mixed.stations,{route:mixed}),mst=ms.platforms[0],mf=mst._connectionFrame;
+assert.ok(L.connectedTrackIds(mc).includes('T3'));near(L.railPosition(mst,'T3',mst._trackStart,'forward',mf).offset,18);near(L.railPosition(mst,'T3',mst._trackEnd,'forward',mf).offset,-2.25);
+assert.ok(!ms.autoCrossovers.some(c=>c.station.name===mst.name&&c.side==='before'));assert.ok(ms.autoCrossovers.some(c=>c.station.name===mst.name&&c.side==='after'));
+const stacked=L.ensure(L.preset('stacked_side'));stacked.mainline_connections.track_links={T0:{start:'L1',end:'L1'},T1:{start:'none',end:'none'}};
+const upper={...route,stations:[{name:'上層他線',center:3000,platform:240,station_scene:stacked}]},us=S.create(points,upper.stations,{route:upper}),ust=us.platforms[0],uf=ust._connectionFrame;
+for(let s=ust._trackStart;s<=ust._trackEnd;s+=5){const p=L.railPosition(ust,'T1',s,'forward',uf);near(p.level,6);near(p.offset,-5.2);}
+const all=structuredClone(route);for(const link of Object.values(all.stations[0].station_scene.mainline_connections.track_links)){link.start='none';link.end='none';}
+const allScene=S.create(points,all.stations,{route:all}),ast=allScene.platforms[0];assert.deepEqual(L.connectedTrackIds(ast.station_scene),[]);assert.equal(ast._bypasses.length,2,'no disconnected T rail hides an L mainline');assert.ok(Number.isFinite(C.station(all.stations[0],all,{metro:{length:141,vmax:80}},'metro').length_m));
+assert.deepEqual(L.ensure(structuredClone(cfg)).mainline_connections.track_links,cfg.mainline_connections.track_links);
+const calls=[],original=L.railPosition;L.railPosition=(station,id,s,...rest)=>{if(station.name===st.name&&['T1','T3'].includes(id)&&(s<station.start||s>station.end))calls.push([id,s]);return original(station,id,s,...rest);};
+const canvas=()=>new Proxy({createLinearGradient:()=>({addColorStop(){}})},{get:(o,k)=>o[k]||(()=>{})});P.render(canvas(),P.build(route,points,{length:141}),p=>({x:p.x,y:p.y}));assert.ok(calls.some(c=>c[0]==='T1'));assert.ok(calls.some(c=>c[0]==='T3'));calls.length=0;
+S.draw(canvas(),960,540,f,{s:2500,train:{length:141}},{quality:'high'});assert.ok(calls.length>0,'cab renderer retains independent rails outside platform limits');L.railPosition=original;
+let views=0;for(const direction of ['forward','backward'])for(const mode of ['ground','underground','elevated'])for(const s of [2450,2750,2950,3200]){const scene=S.create(points.map(p=>({...p,mode})),direction==='forward'?route.stations:stations,{route,direction});assert.ok(S.draw(canvas(),960,540,scene,{s,train:{length:141},service_direction:direction},{quality:'balanced'}).faces>0);views++;}
+console.log('PASS independent start/end disconnection, straight other-line geometry, no automatic reconnect, null-safe previews, forward/reverse endpoints, stacked levels, through-main visibility, recommendations and '+views+' Canvas views');

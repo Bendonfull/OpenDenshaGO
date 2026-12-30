@@ -1,0 +1,8 @@
+const assert=require('node:assert/strict'),G=require('../static/geometry.js'),L=require('../static/station_layout.js'),N=require('../static/track_network.js'),S=require('../static/scenery.js');
+const route={lat:25,lon:121,heading:0,terrain:[[0,0],[3000,0]],segments:[{length:3000,radius:600,mode:'underground',offset:-10}],track_layout:{count:3,spacing_m:4.5,forward_track:'L1',backward_track:'L3'}},cfg=L.preset('double_island');cfg.style='enclosed';const scene=S.create(G.profile(route),[{name:'站',center:800,platform:450,station_scene:cfg}],{route});
+const noop=()=>{},c=new Proxy({createLinearGradient:()=>({addColorStop:noop})},{get:(o,k)=>o[k]||noop});let items;global.RailWebGL={draw:(_c,_w,_h,i)=>{items=i;return true;}};
+S.draw(c,960,540,scene,{s:740,train:{length:304},wayside:[{kind:'signal',s:790,side:'left',height:3,aspect:'green',name:'號誌',direction:'forward'}]});
+const decks=items.filter(x=>x.type==='face'&&x.color==='#c7c2b2');assert.ok(decks.length>5);
+for(const deck of decks){const roadbeds=items.filter(x=>x.type==='face'&&x.trackLayer===1&&Math.abs(x.depth-deck.depth)<1e-7);assert.ok(roadbeds.length);assert.ok(roadbeds.every(x=>items.indexOf(x)<items.indexOf(deck)),'roadbeds cannot paint over a platform slab');}
+const head=items.find(x=>x.type==='signal');assert.ok(head&&head.parts.length>=2);assert.ok(!head.parts[0].depthBias);assert.ok(head.parts.slice(1).every(x=>x.depthBias>0),'all lamp disks must stay ahead of their black shell');assert.ok(head.parts.some(x=>x.color==='#57ff80'));
+delete global.RailWebGL;console.log('PASS curved platform slab occlusion and signal lamp/shell depth separation');

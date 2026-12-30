@@ -1,0 +1,68 @@
+{
+  "model": "東京 Metro 丸之內線 2000 系",
+  "cars": 6,
+  "length": 108,
+  "operating_max_kmh": 75,
+  "theoretical_max_kmh": 80,
+  "power_notch_limits_kmh": [
+    19,
+    38,
+    57,
+    80
+  ],
+  "acceleration_mps2": 0.916667,
+  "service_brake_mps2": 1.111111,
+  "emergency_brake_mps2": 1.388889,
+  "curve": {
+    "tilt_system": "無車體傾斜",
+    "tilt_enabled": false,
+    "max_tilt_deg": 0,
+    "comfort_lateral_mps2": 0.65,
+    "max_unbalanced_mps2": 0.65
+  },
+  "notes": "東芝 All-SiC 與全閉 PMSM，採 18 m 級 × 6。 加減速、載重、檔位與事故門檻為遊戲設定，來源見 TRAIN_PARAMETERS.md。",
+  "derailment": {
+    "limit_ratio": 1.65,
+    "minimum_excess_kmh": 25,
+    "absolute_speed_ratio": 1.25,
+    "note": "遊戲事故門檻，非實車安全極限；瞬間超過即結束遊戲"
+  },
+  "sound_profile": "marunouchi2000",
+  "safety_systems": [
+    "ATS-S",
+    "ATS-P",
+    "ATC",
+    "ATP"
+  ],
+  "recommended_safety": "ATC",
+  "safety_preset": {
+    "operator": "東京 Metro 丸之內線 2000 系",
+    "aspect_speeds": {
+      "yellow": 25,
+      "double_yellow": 40,
+      "yellow_green": 55,
+      "white": 25
+    },
+    "note": "車型／營運系統的可編輯遊戲預設；ATC 色燈為虛擬速度級，非實車地面燈色規格。臺鐵黃燈參考 60 km/h；JR 在來線採黃 45、雙黃 25、黃綠 65 km/h。"
+  },
+  "empty_mass_t": 193,
+  "reference_mass_t": 245.5,
+  "passenger_capacity": 700,
+  "max_passengers": 1120,
+  "passenger_mass_kg": 75,
+  "doors_per_side": 18,
+  "flow_per_door": 1,
+  "adhesion_profile": {
+    "powered_fraction": 0.667
+  },
+  "load_model_note": "參考總重採滿載估算，乘客上限、動力比例與上下車流量以遊戲模擬。",
+  "appearance": {
+    "stripe": "#cf3c45",
+    "doors": 3,
+    "roof": "#bf333a",
+    "nose_m": 0.4,
+    "body": "#bdc9ce",
+    "width_m": 2.78,
+    "height_m": 3.69
+  }
+}

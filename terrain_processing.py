@@ -10,6 +10,31 @@ def samples(route,spacing):
     return sorted(set([min(i*spacing,route.length) for i in range(n+1)]+route.ends))
 
 
+# Signed offsets in the original route frame, independent of service direction.
+SIDE_OFFSETS=(-400,-180,-80,-30,30,80,180,400)
+
+
+def side_points(route,spacing):
+    # Bound optional working memory on very long or densely sampled lines.
+    step=max(50,float(spacing),math.ceil(route.length/24000))
+    dx=111320*math.cos(math.radians(route.projection_lat))
+    for i in range(math.ceil(route.length/step)+1):
+        p=route.point(min(route.length,i*step))
+        ch,sh=math.cos(p['h']),math.sin(p['h'])
+        for d in SIDE_OFFSETS:
+            yield dict(s=p['s'],lat=p['lat']-sh*d/111320,lon=p['lon']+ch*d/dx)
+
+
+def store_sides(out,points,values,source):
+    rows=[]
+    n=len(SIDE_OFFSETS)
+    for i in range(0,len(points),n):
+        rows.append([round(points[i]['s'],3)]+[
+            round(z,2) if z is not None else None for z in values[i:i+n]])
+    out['terrain_sides']=dict(offsets=list(SIDE_OFFSETS),rows=rows,source=source,
+                               count=sum(z is not None for z in values))
+
+
 def raster_support():
     try:
         import rasterio
@@ -45,6 +70,8 @@ def sample_geotiff(path,data,spacing=25,band=1,method='bilinear',unit='m',crs_ov
                 if known_unit in ('ft','foot','feet','international foot') and unit!='ft':raise ValueError('此 TIFF 標示高程單位為英尺，請將高程單位改為英尺')
                 if known_unit in ('m','meter','metre','meters','metres') and unit!='m':raise ValueError('此 TIFF 標示高程單位為公尺，請將高程單位改為公尺')
                 points=[route.point(s) for s in ss]
+                sides=list(side_points(route,spacing))
+                points.extend(sides)
                 xs,ys=transform('EPSG:4326',crs,[p['lon'] for p in points],[p['lat'] for p in points])
                 inverse=~src.transform;scale=src.scales[band-1];offset=src.offsets[band-1]
                 values=[];bad=[];cache={}
@@ -57,25 +84,32 @@ def sample_geotiff(path,data,spacing=25,band=1,method='bilinear',unit='m',crs_ov
                         cache[key]=src.read(band,window=Window(key[1]*128,key[0]*128,min(128,src.width-key[1]*128),min(128,src.height-key[0]*128)),masked=True)
                     v=cache[key][row-key[0]*128,col-key[1]*128]
                     return None if bool(getattr(v,'mask',False)) or not math.isfinite(float(v)) else float(v)
-                for s,x,y in zip(ss,xs,ys):
+                def height(x,y):
                     col,row=inverse*(x,y)
                     if not math.isfinite(col+row) or not 0<=col<src.width or not 0<=row<src.height:
-                        bad.append((s,'範圍外'));continue
+                        return None,'範圍外'
                     if method=='nearest':z=pixel(math.floor(row),math.floor(col))
                     else:
                         c,r=col-.5,row-.5;c0,r0=math.floor(c),math.floor(r);tx,ty=c-c0,r-r0
                         weights=[((1-tx)*(1-ty),r0,c0),(tx*(1-ty),r0,c0+1),((1-tx)*ty,r0+1,c0),(tx*ty,r0+1,c0+1)]
                         weighted=[(w,pixel(r,c)) for w,r,c in weights if w>1e-12]
                         z=None if any(v is None for w,v in weighted) else sum(w*v for w,v in weighted)
-                    if z is None:bad.append((s,'NoData'));continue
+                    if z is None:return None,'NoData'
                     z=(z*scale+offset)*factor
-                    if not math.isfinite(z) or not -500<=z<=9000:bad.append((s,'高程不在 -500～9000 m'));continue
-                    values.append([s,z])
+                    if not math.isfinite(z) or not -500<=z<=9000:return None,'高程不在 -500～9000 m'
+                    return z,None
+                lateral=[]
+                for i,(x,y) in enumerate(zip(xs,ys)):
+                    z,reason=height(x,y)
+                    if i>=len(ss):lateral.append(z)
+                    elif reason:bad.append((ss[i],reason))
+                    else:values.append([ss[i],z])
                 if bad:
                     detail='、'.join(f'{s:.1f} m（{reason}）' for s,reason in bad[:8])
                     raise ValueError(f'{len(bad)} 個取樣點缺失：{detail}。未套用地形；請補齊全線與頭尾緩衝段資料，或改用最近像素取樣檢查邊界。')
                 metadata=dict(crs=crs.to_string(),band=band,width=src.width,height=src.height,method=method,unit=unit,spacing=float(spacing),scale=scale,offset=offset)
                 result=copy.deepcopy(data);result['terrain']=values;result['terrain_original']=copy.deepcopy(values);result['terrain_source']=dict(type='GeoTIFF',**metadata)
+                store_sides(result,sides,lateral,'GeoTIFF')
                 return dict(route=result,count=len(values),metadata=metadata,stats=terrain_stats(values),warnings=Route(result,editing=True).warnings)
     except ValueError:raise
     except Exception as exc:raise ValueError('無法讀取 GeoTIFF：'+str(exc)) from exc

@@ -55,16 +55,18 @@ class Services(unittest.TestCase):
   self.assertLess(passed['legs'][-1]['arrival'],stopped['legs'][-1]['arrival'])
   d['stations'][0]['dwell']=500
   self.assertEqual(passed['legs'],automatic_schedule(d,recompute=True)['legs'])
-  for mode in ('normal','hard','precise'):
+  for mode in ('normal','hard','expert','master','precise'):
    result=automatic_schedule(d,difficulty=mode,recompute=True)
    self.assertEqual(result['route']['schedule_difficulty'],mode)
  def test_pass_game_no_missed_penalty_or_doors(self):
   d=data();d['stations'][0]['stop_enabled']=False;g=create_game(d);g.paused=False;g.s=g.target()['stop']-.05;g.station_action();self.assertFalse(g.doors)
   g.v=10;g.tick(.1);self.assertTrue(g.results[0]['passed']);self.assertFalse(g.results[0]['missed']);self.assertEqual(g.index,1)
   g.tick(.1);self.assertEqual(len(g.results),1)
- def test_last_station_pass_completes(self):
-  d=data();d['stations'][-1]['stop_enabled']=False;g=create_game(d);g.index=2;g.paused=False;g.s=g.target()['stop']-.05;g.v=10;g.tick(.1)
-  self.assertTrue(g.done);self.assertTrue(g.results[-1]['passed'])
+ def test_last_passing_station_excluded_after_final_stop(self):
+  d=data();d['stations'][-1]['stop_enabled']=False;g=create_game(d)
+  self.assertEqual([st['name'] for st in g.route.stations],['A','B'])
+  g.index=1;g.paused=False;g.s=g.target()['stop'];g.station_action()
+  self.assertTrue(g.done);self.assertEqual(g.results[-1]['station'],'B');self.assertFalse(g.results[-1].get('passed',False))
  def test_reverse_pass_flags_and_endpoint(self):
   d=data();d['stations'][0]['stop_enabled']=False;g=create_game(d,direction='backward')
   self.assertFalse(g.route.stations[1]['stop_enabled']);self.assertTrue(g.route.stations[-1]['stop_enabled'])

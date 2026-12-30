@@ -1,0 +1,69 @@
+{
+  "model": "JR 東日本 E353 富士回遊",
+  "cars": 3,
+  "length": 63.36,
+  "operating_max_kmh": 130,
+  "theoretical_max_kmh": 130,
+  "power_notch_limits_kmh": [
+    26,
+    52,
+    78,
+    104,
+    130
+  ],
+  "acceleration_mps2": 0.555556,
+  "service_brake_mps2": 1.333333,
+  "emergency_brake_mps2": 1.444444,
+  "curve": {
+    "tilt_system": "空氣彈簧車體傾斜",
+    "tilt_enabled": true,
+    "max_tilt_deg": 1.5,
+    "comfort_lateral_mps2": 0.65,
+    "max_unbalanced_mps2": 0.89
+  },
+  "notes": "3 輛附屬編組。富士急行線獨立運行，新宿至大月在實際營運可與 9 輛編組連掛。 加減速、載重、檔位與事故門檻為遊戲設定，來源見 TRAIN_PARAMETERS.md。",
+  "derailment": {
+    "limit_ratio": 1.65,
+    "minimum_excess_kmh": 25,
+    "absolute_speed_ratio": 1.25,
+    "note": "遊戲事故門檻，非實車安全極限；瞬間超過即結束遊戲"
+  },
+  "sound_profile": "e353",
+  "safety_systems": [
+    "ATS-S",
+    "ATS-P",
+    "ATC",
+    "ATP"
+  ],
+  "recommended_safety": "ATS-P",
+  "safety_preset": {
+    "operator": "JR 東日本 E353 富士回遊",
+    "aspect_speeds": {
+      "yellow": 45,
+      "double_yellow": 25,
+      "yellow_green": 65,
+      "white": 25
+    },
+    "note": "車型／營運系統的可編輯遊戲預設；ATC 色燈為虛擬速度級，非實車地面燈色規格。臺鐵黃燈參考 60 km/h；JR 在來線採黃 45、雙黃 25、黃綠 65 km/h。"
+  },
+  "empty_mass_t": 124,
+  "reference_mass_t": 136.75,
+  "passenger_capacity": 170,
+  "max_passengers": 195,
+  "passenger_mass_kg": 75,
+  "doors_per_side": 6,
+  "flow_per_door": 1,
+  "adhesion_profile": {
+    "powered_fraction": 1
+  },
+  "load_model_note": "參考總重採滿載估算，乘客上限、動力比例與上下車流量以遊戲模擬。",
+  "appearance": {
+    "stripe": "#734399",
+    "doors": 2,
+    "roof": "#545468",
+    "nose_m": 2.2,
+    "body": "#f2f3f1",
+    "width_m": 2.78,
+    "height_m": 3.69
+  }
+}

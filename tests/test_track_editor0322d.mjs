@@ -1,0 +1,30 @@
+import readFleet from './read_fleet.cjs';
+import {Window} from 'happy-dom';import vm from 'node:vm';import fs from 'node:fs';import assert from 'node:assert/strict';import {fileURLToPath} from 'node:url';
+const root=fileURLToPath(new URL('../static/',import.meta.url)),w=new Window({url:'http://127.0.0.1:8765',settings:{disableCSSFileLoading:true,disableJavaScriptFileLoading:true}});
+w.document.write(fs.readFileSync(root+'index.html','utf8').replace(/<script[^>]*>[\s\S]*?<\/script>/g,''));
+const paints=[],ctx=new Proxy({createLinearGradient:()=>({addColorStop(){}}),stroke(){paints.push(this.strokeStyle)},fill(){paints.push(this.fillStyle)}},{get:(o,k)=>o[k]||(()=>{})});w.HTMLCanvasElement.prototype.getContext=()=>ctx;
+w.Option=function(text,value){const o=w.document.createElement('option');o.textContent=text;o.value=value;return o};w.requestAnimationFrame=()=>0;w.setTimeout=()=>1;w.clearTimeout=()=>{};w.confirm=()=>true;
+const fixture=JSON.parse(fs.readFileSync(new URL('ui_fixture.json',import.meta.url)));fixture.trains=readFleet();for(const t of Object.values(fixture.trains)){t.name=t.model+'・'+t.cars+' 節編組';t.vmax=t.operating_max_kmh;t.accel=t.acceleration_mps2;t.brake=t.service_brake_mps2;t.emergency=t.emergency_brake_mps2;t.lateral=t.curve.comfort_lateral_mps2;}w.fetch=async url=>({ok:true,json:async()=>url.endsWith('/init')?structuredClone(fixture):url.endsWith('/state')?structuredClone(fixture.state):{profile:[],length:0}});
+const context=vm.createContext(w),run=code=>vm.runInContext(code,context),el=id=>w.document.getElementById(id),snapshot=()=>JSON.parse(run('JSON.stringify(draft)'));
+for(const file of ['geometry.js','station_layout.js','track_network.js','connection_guidance.js','scenery.js','track_plan.js','app.js','elevation.js','editor.js','connection_guidance_editor.js','station_scene_editor.js','track_layout_editor.js','track_plan_view.js'])vm.runInContext(fs.readFileSync(root+file,'utf8'),context,{filename:file});
+await w.init();run('currentTab="editor";fillEditor()');let count=0;const check=(name,fn)=>{fn();console.log('PASS '+name);count++};
+function change(node,value){if(node.type==='checkbox')node.checked=value;else node.value=value;node.dispatchEvent(new w.Event('change',{bubbles:true}));}
+
+const demo=JSON.parse(fs.readFileSync(new URL('../routes/example/軌道與銜接/兩線三線中央儲車軌.json',import.meta.url)));
+run('draft='+JSON.stringify(demo)+';editorAccepted();fillEditor()');
+const rows=()=>Array.from(w.document.querySelectorAll('[data-boundary-crossover]')),overrides=()=>snapshot().track_boundary_overrides;
+check('two-three-two pocket adds four editable storage-track end links',()=>{assert.equal(rows().length,4);assert.ok(rows().every(r=>r.textContent.includes('儲車軌')));assert.ok(rows().some(r=>r.textContent.includes('順向')));assert.ok(rows().some(r=>r.textContent.includes('逆向')))});
+const key=run('getEditorTrackPlan().scene.boundaryCrossovers[0].key'),field=name=>rows()[0].querySelector('[data-key="'+name+'"]');
+change(field('length_m'),'60');change(field('from_track'),'L1');change(field('double'),true);
+check('boundary length endpoints and double mode persist with the stable segment key',()=>{assert.equal(overrides()[key].length_m,60);assert.equal(overrides()[key].from_track,'L1');assert.equal(overrides()[key].double,true);assert.equal(run('getEditorTrackPlan().scene.boundaryCrossovers.find(c=>c.key===\"'+key+'\").double'),true)});
+rows()[0].querySelector('[data-delete-cross]').click();
+check('deletion survives repeated repaint and does not regenerate the boundary link',()=>{assert.equal(rows().length,3);assert.deepEqual(overrides()[key],{disabled:true});run('invalidateTrackPlan();renderTrackLayoutEditor();invalidateTrackPlan();renderTrackLayoutEditor()');assert.equal(rows().length,3)});
+el('undoEdit').click();check('undo redo preserves edited values before the deletion',()=>{assert.equal(rows().length,4);assert.equal(overrides()[key].length_m,60);el('redoEdit').click();assert.equal(rows().length,3);el('undoEdit').click()});
+run('window.savedRoute=null;download=(name,text)=>{window.savedRoute={name,text}}');el('save').click();const saved=JSON.parse(w.savedRoute.text);
+await el('load').onchange({target:{files:[new w.File([JSON.stringify(saved)],'storage-track.json',{type:'application/json'})],value:'storage-track.json'}});
+check('JSON roundtrip preserves every edited boundary field and all four generated rows',()=>{assert.equal(saved.version,'0.4.2.1');assert.deepEqual(overrides(),saved.track_boundary_overrides);assert.equal(rows().length,4)});
+change(field('length_m'),'5000');check('out-of-region edits remain visible and repairable with a warning',()=>{assert.ok(el('trackLayoutWarnings').textContent);assert.equal(rows().length,4)});change(field('length_m'),'60');check('repair clears the warning',()=>assert.equal(el('trackLayoutWarnings').textContent,''));
+rows()[0].querySelector('[data-restore-cross]').click();check('single-row restore removes its override and keeps the other generated rows',()=>{assert.ok(!overrides()[key]);assert.equal(rows().length,4)});
+change(field('length_m'),'65');el('trackResetAutoCrossovers').click();check('restore all includes boundary links and removes their deletion markers',()=>{assert.ok(!overrides());assert.equal(rows().length,4)});
+run("draft.connection_guidance={train_id:'n700s',speed_kmh:80};fillEditor()");const before=snapshot();rows()[0].querySelector('[data-use-cross-recommendation]').click();check('a vehicle recommendation that cannot fit leaves the concrete configuration unchanged',()=>{assert.deepEqual(snapshot(),before);assert.ok(el('toast').textContent.includes('無法放入'))});
+console.log(`${count} 0.3.2.3c boundary editor checks passed`);await new Promise(r=>setImmediate(r));await w.happyDOM.close();

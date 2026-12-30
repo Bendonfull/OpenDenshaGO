@@ -9,11 +9,26 @@ w.Option=function(text,value){const o=w.document.createElement('option');o.textC
 w.requestAnimationFrame=()=>0;w.setTimeout=()=>1;w.clearTimeout=()=>{};w.confirm=()=>true;
 const fixture=JSON.parse(fs.readFileSync(new URL('ui_fixture.json',import.meta.url)));
 w.fetch=async(url,options)=>({ok:true,json:async()=>url.endsWith('/init')?structuredClone(fixture):url.endsWith('/state')?structuredClone(fixture.state):({profile:[],length:0})});
-const context=vm.createContext(w);for(const file of ['geometry.js','app.js','elevation.js','editor.js','processing.js'])vm.runInContext(fs.readFileSync(root+file,'utf8'),context,{filename:file});
+const context=vm.createContext(w);for(const file of ['geometry.js','scenery.js','app.js','elevation.js','editor.js','processing.js'])vm.runInContext(fs.readFileSync(root+file,'utf8'),context,{filename:file});
 await w.init();assert.equal(w.document.querySelector('#toast').textContent,'');
 let count=0;const check=(name,fn)=>{fn();count++;console.log('PASS '+name)};
 check('train profile panel',()=>{assert.ok(w.document.querySelector('#trainSpecs').textContent.includes('C381'));assert.ok(w.document.querySelector('#trainSpecs').textContent.includes('1.3 m/s²'))});
 check('initial cockpit HUD and radar',()=>{assert.equal(w.document.querySelector('#cornerNotch').textContent,'N');assert.equal(w.document.querySelector('#cornerSpeed').textContent,'0.0');assert.ok(w.document.querySelector('#radar').innerHTML.includes('青溪'))});
+check('cab grade shows signed per mille and suppresses negative zero',()=>{
+ const readout=w.document.querySelector('#cornerGrade');
+ assert.equal(readout.textContent,'—');
+ for(const [grade,reverse,label] of [
+  [1.25,false,'+12.5‰'],
+  [-1.25,false,'−12.5‰'],
+  [1.25,true,'−12.5‰'],
+  [-0.001,false,'0.0‰'],
+ ]){
+  vm.runInContext(`state.point.effective_grade_percent=${grade};state.reverse=${reverse};update()`,context);
+  assert.equal(readout.textContent,label);
+ }
+ vm.runInContext('delete state.point.effective_grade_percent;update()',context);
+ assert.equal(readout.textContent,'—');
+});
 await w.document.querySelector('#classicToggle').onclick();check('classic mode switch',()=>{assert.equal(w.document.querySelector('#classicToggle').getAttribute('aria-checked'),'true');assert.equal(w.document.body.classList.contains('classic'),true)});
 await w.document.querySelector('#classicToggle').onclick();check('simple mode restored',()=>assert.equal(w.document.body.classList.contains('classic'),false));
 await w.tab('editor');
@@ -56,9 +71,12 @@ check('undo map station placement',()=>assert.equal(w.document.querySelectorAll(
 w.document.querySelector('#addStation').click();
 const oldFetch=w.fetch;let difficultySent;
 w.fetch=async(url,options)=>{if(url.endsWith('/schedule')){const b=JSON.parse(options.body);difficultySent=b.difficulty;const r=structuredClone(b.route);r.stations.forEach(st=>{if(st.arrival==null)st.arrival=180});return{ok:true,json:async()=>({route:r,warnings:[],legs:[]})}}return oldFetch(url,options)};
-w.document.querySelector('#scheduleDifficulty').value='precise';
+check('timetable offers five levels in order',()=>assert.deepEqual(
+ Array.from(w.document.querySelectorAll('#scheduleDifficulty option'),option=>option.value),
+ ['normal','hard','expert','master','precise']));
+w.document.querySelector('#scheduleDifficulty').value='expert';
 await w.document.querySelector('#autoSchedule').onclick();
-check('schedule button sends selected difficulty',()=>assert.equal(difficultySent,'precise'));
+check('schedule button sends selected difficulty',()=>assert.equal(difficultySent,'expert'));
 check('schedule button displays returned blank-fill time',()=>assert.equal(w.document.querySelector('[data-st="0"][data-key="arrival"]').value,'180'));
 w.document.querySelector('#undoEdit').click();
 check('undo automatic time fill restores blank',()=>assert.equal(w.document.querySelector('[data-st="0"][data-key="arrival"]').value,''));
@@ -74,9 +92,9 @@ w.document.querySelector('#toolOrigin').click();ev('pointerdown',stationPoint.x,
 check('map origin field set',()=>assert.notEqual(w.document.querySelector('#originCenter').value,''));
 let recomputeSent=false;
 w.fetch=async(url,options)=>{if(url.endsWith('/schedule')){const b=JSON.parse(options.body);recomputeSent=b.recompute;difficultySent=b.difficulty;const r=structuredClone(b.route);r.stations.forEach(st=>st.arrival=99);return{ok:true,json:async()=>({route:r,warnings:[],legs:[]})}}return oldFetch(url,options)};
-w.document.querySelector('#scheduleDifficulty').value='hard';
+w.document.querySelector('#scheduleDifficulty').value='master';
 await w.toggleStop(0);
-check('stop switch forces full schedule recompute with current difficulty',()=>{assert.equal(recomputeSent,true);assert.equal(difficultySent,'hard');assert.equal(w.document.querySelector('[data-stop="0"]').getAttribute('aria-checked'),'false');assert.equal(w.document.querySelector('[data-st="0"][data-key="arrival"]').value,'99')});
+check('stop switch forces full schedule recompute with current difficulty',()=>{assert.equal(recomputeSent,true);assert.equal(difficultySent,'master');assert.equal(w.document.querySelector('[data-stop="0"]').getAttribute('aria-checked'),'false');assert.equal(w.document.querySelector('[data-st="0"][data-key="arrival"]').value,'99')});
 w.document.querySelector('#undoEdit').click();
 check('undo stop switch restores time and stop flag together',()=>{assert.equal(w.document.querySelector('[data-stop="0"]').getAttribute('aria-checked'),'true');assert.equal(w.document.querySelector('[data-st="0"][data-key="arrival"]').value,'')});
 w.fetch=async()=>({ok:false,json:async()=>({error:'排時失敗測試'})});await w.toggleStop(0);
@@ -92,11 +110,11 @@ w.fetch=oldFetch;
 // 0.1.4 HUD, file names, paginated tables and scissors.
 w.newState={...structuredClone(fixture.state),target:{...fixture.state.target,stop_enabled:false,name:'台北'},distance:9050};
 vm.runInContext('state=window.newState;update()',context);
-check('passing beyond 5 km uses 過 label and schedule',()=>{assert.match(w.document.querySelector('#radar').innerHTML,/過 台北/);assert.equal(w.document.querySelector('#scheduleLabel').textContent,'表定通過')});
+check('passing beyond 5 km uses 過 label and schedule',()=>{assert.match(w.document.querySelector('#radar').innerHTML,/過 台北/);assert.equal(w.document.querySelector('#scheduleLabel').textContent,'原定通過')});
 vm.runInContext('state.distance=2800;update()',context);
 check('passing within 5 km uses green marker',()=>assert.match(w.document.querySelector('#radar').innerHTML,/#73db88/));
 vm.runInContext('state.target.stop_enabled=true;update()',context);
-check('stop uses blue marker and arrival label',()=>{assert.match(w.document.querySelector('#radar').innerHTML,/#66c4ef/);assert.equal(w.document.querySelector('#scheduleLabel').textContent,'表定抵達')});
+check('stop uses blue marker and arrival label',()=>{assert.match(w.document.querySelector('#radar').innerHTML,/#66c4ef/);assert.equal(w.document.querySelector('#scheduleLabel').textContent,'原定抵達')});
 vm.runInContext("state.skipped_dwell=true;state.doors=true;state.wait=5;state.done=false;state.paused=false;update()",context);
 check('skip countdown overlay',()=>{assert.equal(w.document.querySelector('#dwellNotice').hidden,false);assert.match(w.document.querySelector('#dwellNotice').textContent,/已跳過停站時間.*將於5秒後發車/)});
 vm.runInContext("state.failure={kind:'derailed'};state.done=true;state.message='列車脫軌';update()",context);

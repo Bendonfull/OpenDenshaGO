@@ -1,0 +1,70 @@
+{
+  "model": "台鐵 EMU3000",
+  "cars": 12,
+  "length": 245.7,
+  "operating_max_kmh": 130,
+  "theoretical_max_kmh": 150,
+  "power_notch_limits_kmh": [
+    24,
+    47,
+    69,
+    91,
+    112,
+    150
+  ],
+  "acceleration_mps2": 0.7,
+  "service_brake_mps2": 0.85,
+  "emergency_brake_mps2": 1.2,
+  "curve": {
+    "tilt_system": "無車體傾斜",
+    "tilt_enabled": false,
+    "max_tilt_deg": 0,
+    "comfort_lateral_mps2": 0.65,
+    "max_unbalanced_mps2": 0.65
+  },
+  "notes": "12 輛固定編組，全長採 245.7 m 參考值。加減速、橫向加速度及事故門檻為遊戲模擬值；不含軌道超高。",
+  "derailment": {
+    "limit_ratio": 1.55,
+    "minimum_excess_kmh": 25,
+    "absolute_speed_ratio": 1.22,
+    "note": "遊戲事故門檻，非實車安全極限；瞬間超過即結束遊戲"
+  },
+  "sound_profile": "tra",
+  "safety_systems": [
+    "ATS-S",
+    "ATS-P",
+    "ATC",
+    "ATP"
+  ],
+  "recommended_safety": "ATP",
+  "safety_preset": {
+    "operator": "臺鐵／ATP",
+    "aspect_speeds": {
+      "yellow": 60,
+      "double_yellow": 60,
+      "yellow_green": 90,
+      "white": 25
+    },
+    "note": "車型／營運系統的可編輯遊戲預設；ATC 色燈為虛擬速度級，非實車地面燈色規格。臺鐵黃燈參考 60 km/h；JR 在來線採黃 45、雙黃 25、黃綠 65 km/h。"
+  },
+  "empty_mass_t": 442.3,
+  "reference_mass_t": 506.8,
+  "passenger_capacity": 860,
+  "max_passengers": 1720,
+  "passenger_mass_kg": 75,
+  "doors_per_side": 24,
+  "flow_per_door": 1.0,
+  "adhesion_profile": {
+    "powered_fraction": 0.5
+  },
+  "load_model_note": "0.3.1 可編輯遊戲估算值；空重／容量／動力軸比例非實車規格。既有加減速視為參考載重性能，僅路線明確啟用天氣與載重時使用。",
+  "appearance": {
+    "stripe": "#cb3b3a",
+    "doors": 2,
+    "roof": "#282f36",
+    "nose_m": 2,
+    "body": "#f2f3f1",
+    "width_m": 2.78,
+    "height_m": 3.69
+  }
+}

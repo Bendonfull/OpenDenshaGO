@@ -46,7 +46,7 @@ function profile(route,geom=geometry(route)){
   for(const [t] of raw.height_points||[])samples.add(g.s+t*g.length);
   while(terrainIndex<terrain.length&&terrain[terrainIndex][0]<g.s)terrainIndex++;
   while(terrainIndex<terrain.length&&terrain[terrainIndex][0]<=g.s+g.length){samples.add(terrain[terrainIndex++][0]);}
-  for(const s of [...samples].sort((a,b)=>a-b)){const p=at(g,s-g.s),v=heightAt(route,g,s);result.push({...p,...v,tunnel:v.z<v.ground-2||raw.mode==='underground',radius:g.radius,mode:raw.mode,lat:+route.lat+p.y/111320,lon:+route.lon+p.x/(111320*Math.cos((route.projection_lat??route.lat)*rad))});last=v.z;}
+  for(const s of [...samples].sort((a,b)=>a-b)){const p=at(g,s-g.s),v=heightAt(route,g,s);result.push({...p,...v,tunnel:v.z<v.ground-2||raw.mode==='underground',radius:g.radius,cant_mm:raw.cant_mm,gauge_mm:route.gauge_mm??1435,mode:raw.mode,lat:+route.lat+p.y/111320,lon:+route.lon+p.x/(111320*Math.cos((route.projection_lat??route.lat)*rad))});last=v.z;}
  }return result;
 }
 function rebuild(route,nodes,templates){if(nodes.length!==templates.length+1)throw Error('節點數與區段不符');const origin=nodes[0];const segments=templates.map((t,i)=>{let r=+t.radius||0;if(r)r=Math.sign(r)*Math.max(Math.abs(r),Math.hypot(nodes[i+1].x-nodes[i].x,nodes[i+1].y-nodes[i].y)/2,15);const g=arc(nodes[i],nodes[i+1],r);return{...t,length:g.length,radius:r,heading:((g.h*deg+180)%360+360)%360-180};});return{...route,lat:+route.lat+origin.y/111320,lon:+route.lon+origin.x/(111320*Math.cos((route.projection_lat??route.lat)*rad)),heading:segments[0]?.heading||0,segments};}
@@ -66,15 +66,26 @@ function prepend(route,length,radius=0){
  const relative=['ground','underground','elevated'].includes(first.mode||'ground');
  out.segments.unshift({length,radius,heading:degrees,mode:relative?(first.mode||'ground'):'absolute',offset:relative?(first.offset||0):0,z_start:first.z_start??ground(route,0),z_end:first.z_start??ground(route,0),limit:null});
  out.segments[1].heading=h*deg;out.heading=degrees;
+ if(first.track_layout)out.segments[0].track_layout=JSON.parse(JSON.stringify(first.track_layout));
+ (out.track_crossovers||[]).forEach(c=>c.s=+c.s+length);
+ for(const row of Object.values(out.track_boundary_overrides||{}))if(!row.disabled&&row.s!=null)row.s=+row.s+length;
+ for(const st of [...(out.start_station?[out.start_station]:[]),...(out.stations||[])])for(const row of Object.values(st.station_scene?.mainline_connections?.crossover_overrides||{}))if(!row.disabled&&row.s!=null)row.s=+row.s+length;
  out.stations.forEach(st=>st.center=+st.center+length);
  if(out.start_station)out.start_station.center=+out.start_station.center+length;
  const terrain=route.terrain||[[0,0],[Math.max(1,geometry(route).length),0]];
  out.terrain=[[0,ground(route,0)],...terrain.map(([s,z])=>[+s+length,z])];
+ if(out.terrain_sides?.rows)out.terrain_sides.rows=out.terrain_sides.rows.map(([s,...z])=>[s+length,...z]);
  if(out.terrain_original){const z=out.terrain_original[0][1];out.terrain_original=[[0,z],...out.terrain_original.map(([s,z])=>[+s+length,z])];}
  if(terrain[0][0]>0)out.terrain.splice(1,0,[length,ground(route,0)]);
  return out;
 }
-function limit(route,seg,train){const spec=train.curve;const lateral=spec?Math.min(spec.max_unbalanced_mps2,spec.comfort_lateral_mps2+9.81*Math.tan((spec.tilt_enabled?spec.max_tilt_deg:0)*Math.PI/180)):train.lateral;const curve=seg.radius?3.6*Math.sqrt(lateral*Math.abs(seg.radius)):Infinity;return Math.floor((Math.min(train.vmax,route.global_limit==null||route.global_limit===''?400:+route.global_limit,seg.limit==null||seg.limit===''?400:+seg.limit,curve)+1e-9)/5)*5;}
+function limit(route,seg,train){
+ const spec=train.curve;let lateral=spec?Math.min(spec.max_unbalanced_mps2,spec.comfort_lateral_mps2+9.81*Math.tan((spec.tilt_enabled?spec.max_tilt_deg:0)*Math.PI/180)):train.lateral;
+ const calibrated=route.curve_profile==='tokaido_sanyo_n700' && train.curve_profile===route.curve_profile;
+ const allowance=(270/3.6)**2/2500-(.65+9.81*Math.tan(Math.PI/180));
+ if(seg.cant_mm!=null)lateral+=9.81*seg.cant_mm/(route.gauge_mm||1435)*(calibrated?allowance/(9.81*200/1435):1);
+ else if(calibrated)lateral+=allowance;
+ const curve=seg.radius?3.6*Math.sqrt(lateral*Math.abs(seg.radius)):Infinity;return Math.floor((Math.min(train.vmax,route.global_limit==null||route.global_limit===''?400:+route.global_limit,seg.limit==null||seg.limit===''?400:+seg.limit,curve)+1e-9)/5)*5;}
 class History{constructor(max=100){this.max=max;this.undoStack=[];this.redoStack=[];}push(before,after){if(JSON.stringify(before)===JSON.stringify(after))return;this.undoStack.push(JSON.parse(JSON.stringify(before)));if(this.undoStack.length>this.max)this.undoStack.shift();this.redoStack=[];}undo(current){if(!this.undoStack.length)return null;this.redoStack.push(JSON.parse(JSON.stringify(current)));return this.undoStack.pop();}redo(current){if(!this.redoStack.length)return null;this.undoStack.push(JSON.parse(JSON.stringify(current)));return this.redoStack.pop();}}
 
 // Capture relative terrain knots without adding horizontal geometry segments.
@@ -82,9 +93,12 @@ function freezeHeights(route){const out=JSON.parse(JSON.stringify(route)),geo=ge
  geo.pieces.forEach((g,i)=>{const raw=route.segments[i],seg=out.segments[i];seg.z_start=heightAt(route,g,g.s).z;
  if(!['absolute','transition','smooth'].includes(raw.mode)){const ss=[g.s];while(terrainIndex<terrain.length&&terrain[terrainIndex][0]<=g.s)terrainIndex++;while(terrainIndex<terrain.length&&terrain[terrainIndex][0]<g.s+g.length)ss.push(terrain[terrainIndex++][0]);ss.push(g.s+g.length);seg.height_points=ss.map((s,j)=>[j===0?0:j===ss.length-1?1:(s-g.s)/g.length,heightAt(route,g,s).z]);seg.mode='absolute';seg.offset=0;seg.z_end=seg.height_points.at(-1)[1];}
  });return out;}
-function changeModes(route,indices,mode){const out=JSON.parse(JSON.stringify(route)),geo=geometry(route);profile(route,geo);
+function changeModes(route,indices,mode,offset=null){const out=JSON.parse(JSON.stringify(route)),geo=geometry(route);profile(route,geo);
  if(!['ground','underground','elevated','absolute','transition','smooth'].includes(mode))throw Error('請選擇高度模式');
- for(const i of indices){const seg=out.segments[i],g=geo.pieces[i];if(seg.mode===mode)continue;delete seg.height_points;seg.mode=mode;seg.offset=mode==='underground'?-20:mode==='elevated'?10:0;seg.z_start=heightAt(route,g,g.s).z;seg.z_end=heightAt(route,g,g.s+g.length).z;if(mode==='smooth'){seg.grade_start=0;seg.grade_end=0;}}
+ const relative=['elevated','underground'].includes(mode)&&offset!==null;
+ if(relative&&(offset===''||!Number.isFinite(+offset)||+offset < -300||+offset>300))throw Error('相對地面高度需為 -300 至 300 m');
+ if(relative&&((mode==='elevated'&&+offset<=0)||(mode==='underground'&&+offset>=0)))throw Error('高架請輸入正值，地下請輸入負值');
+ for(const i of indices){const seg=out.segments[i],g=geo.pieces[i];if(seg.mode===mode){if(relative)seg.offset=+offset;continue;}delete seg.height_points;seg.mode=mode;seg.offset=relative?+offset:mode==='underground'?-20:mode==='elevated'?10:0;seg.z_start=heightAt(route,g,g.s).z;seg.z_end=heightAt(route,g,g.s+g.length).z;if(mode==='smooth'){seg.grade_start=0;seg.grade_end=0;}}
  return out;}
 function uniformGrade(route,indices,start,end){const ids=[...new Set(indices)].sort((a,b)=>a-b);if(ids.length<2||ids.some((v,i)=>!route.segments[v]||(i&&v!==ids[i-1]+1)))throw Error('請選取至少兩個相鄰區段');
  if(start===''||end===''||![+start,+end].every(z=>Number.isFinite(z)&&z>=-500&&z<=9000))throw Error('請輸入 -500 至 9000 m 的起點及末端絕對高程');

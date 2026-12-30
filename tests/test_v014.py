@@ -39,7 +39,7 @@ class Version014(unittest.TestCase):
   for mode in ('ground','elevated','underground','transition','absolute','smooth'):
    d=simple();d['segments']=[dict(length=2000,radius=-1200,mode=mode,z_end=30,offset={'elevated':10,'underground':-10}.get(mode,0))]
    a=Route(d);result=split_route(d,712.34);b=Route(result['route'])
-   self.assertEqual(d['stations'],result['route']['stations']);self.assertEqual(len(b.segments),2)
+   self.assertEqual(d['stations'],[{k:v for k,v in st.items() if k!='id'} for st in result['route']['stations']]);self.assertEqual(len(b.segments),2)
    for x in range(0,2001,5):
     for k in ('x','y','h','z'):self.assertAlmostEqual(a.point(x)[k],b.point(x)[k],places=7,msg=(mode,x,k))
    # Multiple cuts of a smooth segment retain its derivatives.

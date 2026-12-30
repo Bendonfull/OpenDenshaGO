@@ -74,7 +74,7 @@ class SimplifyTests(unittest.TestCase):
   for s in d['segments']:s['radius']=2000
   r=simplify_route(d,1);self.assertTrue(r['changed']);self.assertLess(r['stats']['station_shift'],.001);self.assertTrue(any(s['radius'] for s in r['route']['segments']))
  def test_osm_pack(self):
-  for p in (Path(__file__).parents[1]/'routes/osm').glob('*.json'):
+  for p in (Path(__file__).parents[1]/'tests/fixtures/legacy_routes/osm').glob('*.json'):
    with self.subTest(route=p.name):
     r=simplify_route(json.loads(p.read_text()),5);self.assertTrue(r['changed']);self.assertLess(r['stats']['after'],r['stats']['before']);self.assertLess(r['stats']['station_shift'],.001);self.assertLessEqual(r['stats']['max_deviation'],5)
 if __name__=='__main__':unittest.main()

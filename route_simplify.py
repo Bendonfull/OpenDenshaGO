@@ -2,6 +2,7 @@
 import bisect,copy,math
 from engine import Route,number,MAX_SEGMENTS,MAX_TERRAIN
 from terrain_processing import LinearProfile
+from route_objects import migrate, remap_objects, new_id, object_issues
 
 
 def angle(a):return (a+math.pi)%(2*math.pi)-math.pi
@@ -34,6 +35,8 @@ def biarc(A,B,h0,h1):
 
 
 def simplify_route(data,tolerance=5):
+    data=migrate(data)
+    if any(v['severity']=='error' for v in object_issues(data)): raise ValueError('請先修正沿線物件定位，再處理線形')
     old=Route(data,editing=True);tolerance=number(tolerance,1,500)
     relative={'ground','elevated','underground','absolute'}
     anchors=sorted(set([st['center'] for st in old.stations]+([old.origin['center']] if old.origin else [])))
@@ -51,7 +54,7 @@ def simplify_route(data,tolerance=5):
                     knots=[a]+[seg['s']+t*seg['length'] for t,z in raw['height_points'] if a<seg['s']+t*seg['length']<b]+[b]
                     item['height_points']=[[0 if k==0 else 1 if k==len(knots)-1 else (v-a)/(b-a),old._height(seg,v-seg['s'])] for k,v in enumerate(knots)]
             # Only relative segments with identical operational settings are merged.
-            attrs={k:v for k,v in raw.items() if k not in ('length','radius','heading','z_start','z_end','height_points','grade_start','grade_end')}
+            attrs={k:v for k,v in raw.items() if k not in ('id','length','radius','heading','z_start','z_end','height_points','grade_start','grade_end')}
             attrs.update(mode=seg['mode'],offset=seg['offset'],limit=seg['limit'])
             fragments.append(dict(a=a,b=b,raw=item,key=attrs,protected=seg['mode'] not in relative or any(a<s<b for s in anchors),seg=seg))
     anchor_set=set(anchors)
@@ -149,7 +152,8 @@ def simplify_route(data,tolerance=5):
         if s>old.length:return s+total-old.length
         i=min(len(ends)-1,bisect.bisect_right(ends,s));a,b,raw=accepted[i]
         return starts[i]+(s-a)/(b-a)*raw['length']
-    out=copy.deepcopy(data);out['segments']=[raw for a,b,raw in accepted];out['heading']=out['segments'][0]['heading']
+    out=copy.deepcopy(data);out['segments']=[dict(raw,id=new_id('seg')) for a,b,raw in accepted];out['heading']=out['segments'][0]['heading']
+    remap_objects(out,remap)
     for st in out['stations']:st['center']=remap(float(st['center']));st['arrival']=None
     if out.get('start_station'):out['start_station']['center']=remap(float(out['start_station']['center']))
     for field in ('terrain','terrain_original'):

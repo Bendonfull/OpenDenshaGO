@@ -1,0 +1,58 @@
+import {Window} from 'happy-dom';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const file=name=>readFileSync(new URL('../static/'+name,import.meta.url),'utf8');
+const w=new Window({settings:{disableCSSFileLoading:true,disableJavaScriptFileLoading:true}});
+w.document.write(file('index.html').replace(/<script[^>]*>[\s\S]*?<\/script>/g,''));
+const $=id=>w.document.getElementById(id);
+const draft=JSON.parse(readFileSync(new URL('../routes/example/營運與天氣/區間車折返與待避.json',import.meta.url)));
+const errors=[];
+const context={$,document:w.document,window:w,state:null,draft,trains:{metro:{name:'捷運'}},
+ escapeHTML:s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),
+ mutate(fn){fn();return true;},toast:s=>errors.push(s)};
+vm.runInNewContext(file('traffic.js'),context);
+const query=q=>w.document.querySelector(q);
+function change(selector,value){
+ const n=query(selector);
+ n.value=value;n.dispatchEvent(new w.Event('change',{bubbles:true}));
+}
+const row='#aiRows [data-index="1"] ';
+const control=key=>row+'[data-section="'+key+'"]';
+assert.equal(query(control('origin')).value,'station0');
+assert.equal(query(control('terminal')).value,'station2');
+assert.equal(query(row+'[data-station="west"]').disabled,true);
+assert.equal(query(row+'[data-station="station0"]').checked,true);
+assert.equal(query(row+'[data-station="station3"]').checked,false);
+change(control('hold_seconds'),'137');
+query(row+'[data-station="station1"]').click();
+assert.deepEqual([...draft.traffic.services[1].stops],[]);
+assert.equal(draft.traffic.services[1].hold_seconds,137);
+change(control('terminal'),'station3');
+assert.deepEqual([...draft.traffic.services[1].section],['station0','station3']);
+change('#aiDirection','backward');
+assert.equal(query(control('terminal')).value,'station0');
+assert.equal(query(control('origin')).value,'station3');
+change('#aiReverseMode','continuous');
+change('#aiRepeatPattern','custom');
+change('#aiRepeatSection [data-section=origin]','station0');
+change('#aiRepeatSection [data-section=finish]','turnback');
+change('#aiRepeatSection [data-section=hold_seconds]','145');
+query('#aiRepeatSection [data-station=station1]').click();
+change('#aiReverseGap','350');
+const c=draft.traffic.continuous;
+assert.equal(c.interval,350);
+assert.equal(c.hold_seconds,145);
+assert.deepEqual([...c.stops],['station1']);
+assert.deepEqual([...c.section],['station0','station3']);
+draft.traffic.weekday={forward:['10:20','10:22'],backward:['08:05','08:09']};
+draft.traffic.mode='weekday';
+w.TrafficUI.fill();
+change('#aiPublished .trafficSetup select','08:09');
+change('#aiPublished [data-section=terminal]','station1');
+assert.deepEqual([...draft.traffic.weekday.edits.backward['08:09'].section],['station1','station3']);
+query('#aiPublished button').click();
+assert.equal(Object.keys(draft.traffic.weekday.edits.backward).length,0);
+assert.deepEqual(errors,[]);
+await w.happyDOM.close();
+console.log('PASS per-trip bounds, disabled stops, direction changes, continuous and published edits');

@@ -1,0 +1,72 @@
+{
+  "model": "新幹線 E5",
+  "cars": 16,
+  "length": 405,
+  "operating_max_kmh": 320,
+  "theoretical_max_kmh": 360,
+  "power_notch_limits_kmh": [
+    40,
+    80,
+    120,
+    160,
+    200,
+    240,
+    280,
+    360
+  ],
+  "acceleration_mps2": 0.5,
+  "service_brake_mps2": 0.8,
+  "emergency_brake_mps2": 1.1,
+  "curve": {
+    "tilt_system": "車體傾斜",
+    "tilt_enabled": true,
+    "max_tilt_deg": 1.5,
+    "comfort_lateral_mps2": 0.85,
+    "max_unbalanced_mps2": 1.15
+  },
+  "notes": "16 節為遊戲自訂編組；全長沿用遊戲 405 m。加減速沿用模擬值；最大傾斜角依 JR 東日本。 曲線橫向加速度上限皆為遊戲模擬值；超高依路線區段設定。",
+  "derailment": {
+    "limit_ratio": 1.55,
+    "minimum_excess_kmh": 40,
+    "absolute_speed_ratio": 1.22,
+    "note": "遊戲事故門檻，非實車安全極限；瞬間超過即結束遊戲"
+  },
+  "sound_profile": "shinkansen",
+  "safety_systems": [
+    "ATS-S",
+    "ATS-P",
+    "ATC",
+    "ATP"
+  ],
+  "recommended_safety": "ATC",
+  "safety_preset": {
+    "operator": "JR 東日本／新幹線 ATC 虛擬燈色",
+    "aspect_speeds": {
+      "yellow": 75,
+      "double_yellow": 160,
+      "yellow_green": 230,
+      "white": 30
+    },
+    "note": "車型／營運系統的可編輯遊戲預設；ATC 色燈為虛擬速度級，非實車地面燈色規格。臺鐵黃燈參考 60 km/h；JR 在來線採黃 45、雙黃 25、黃綠 65 km/h。"
+  },
+  "empty_mass_t": 729.0,
+  "reference_mass_t": 835.5,
+  "passenger_capacity": 1420,
+  "max_passengers": 2840,
+  "passenger_mass_kg": 75,
+  "doors_per_side": 32,
+  "flow_per_door": 1.0,
+  "adhesion_profile": {
+    "powered_fraction": 0.5
+  },
+  "load_model_note": "0.3.1 可編輯遊戲估算值；空重／容量／動力軸比例非實車規格。既有加減速視為參考載重性能，僅路線明確啟用天氣與載重時使用。",
+  "appearance": {
+    "stripe": "#da538c",
+    "doors": 2,
+    "roof": "#198e83",
+    "nose_m": 12,
+    "body": "#f2f3f1",
+    "width_m": 3.14,
+    "height_m": 3.69
+  }
+}

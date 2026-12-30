@@ -2,9 +2,10 @@ import copy, json, math, sys, unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from engine import Route,Game,TRAINS,from_coordinates,automatic_schedule
+from timetable_grid import SCHEDULE_MARGINS
 BASE=Path(__file__).resolve().parents[1]
 
-def route(): return Route(json.loads((BASE/'routes/demo.json').read_text(encoding='utf-8')))
+def route(): return Route(json.loads((BASE/'routes/example/demo.json').read_text(encoding='utf-8')))
 class RailTests(unittest.TestCase):
     def test_demo_continuity_and_tunnel(self):
         r=route()
@@ -39,8 +40,10 @@ class RailTests(unittest.TestCase):
     def test_throttle_brake_pause_emergency(self):
         g=Game(route());g.command('power');g.tick(1);self.assertEqual(g.v,0)
         g.paused=False
-        for _ in range(4):g.command('power')
         for _ in range(1000):g.tick(.01)
+        self.assertAlmostEqual(g.v * 3.6, g.traction.limits[0])
+        g.command('power')
+        for _ in range(600):g.tick(.01)
         self.assertGreater(g.v,8)
         g.command('emergency');g.command('power');self.assertEqual(g.notch,-8)
         for _ in range(2000):g.tick(.01)
@@ -113,10 +116,14 @@ class RailTests(unittest.TestCase):
     def test_schedule_difficulties_and_manual_preservation(self):
         d=route().data
         for station in d['stations']:station['arrival']=None
-        outputs=[automatic_schedule(d,'metro',level) for level in ('normal','hard','precise')]
+        levels=('normal','hard','expert','master','precise')
+        outputs=[automatic_schedule(d,'metro',level) for level in levels]
         for i in range(3):
-            self.assertGreater(outputs[0]['route']['stations'][i]['arrival'],outputs[1]['route']['stations'][i]['arrival'])
-            self.assertGreater(outputs[1]['route']['stations'][i]['arrival'],outputs[2]['route']['stations'][i]['arrival'])
+            arrivals=[output['route']['stations'][i]['arrival'] for output in outputs]
+            self.assertTrue(all(a>b for a,b in zip(arrivals,arrivals[1:])),arrivals)
+        for index, level in enumerate(levels[1:]):
+            self.assertAlmostEqual(SCHEDULE_MARGINS[level][0],.12-index*.03)
+            self.assertEqual(SCHEDULE_MARGINS[level][1],8-index*2)
         d['stations'][0]['arrival']=300
         out=automatic_schedule(d,'metro','normal')['route']
         self.assertEqual(out['stations'][0]['arrival'],300)

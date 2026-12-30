@@ -1,15 +1,15 @@
 'use strict';
 let processingPreview=null,processingBusy=false;
-const processingButtons=['previewSmooth','restoreTerrain','previewSimplify','dtmFile'];
+const processingButtons=['previewSmooth','restoreTerrain','previewSimplify','dtmFile','gsiPreview','gsiZipFile','gsiPath','gsiGapFillMax'];
 function processingMessage(text){$('processingStatus').textContent=text;}
-function processingLock(busy){processingBusy=busy;processingButtons.forEach(id=>$(id).disabled=busy);$('applyProcessing').disabled=busy;}
+function processingLock(busy){processingBusy=busy;processingButtons.forEach(id=>$(id).disabled=busy);$('applyProcessing').disabled=busy;$('cancelProcessing').disabled=busy;}
 function clearProcessing(){processingPreview=null;$('processingReview').hidden=true;drawMap();}
 function showProcessing(result,before,kind,summary){
  if(JSON.stringify(draft)!==JSON.stringify(before)){processingMessage('處理期間路線已變更，結果未套用；請重新預覽。');return;}
  if(kind==='simplify'&&result.changed===false){processingMessage(result.warnings?.join('；')||'沒有可簡化的路段');return;}
  const geometry=G.geometry(result.route),profile=G.profile(result.route,geometry);
  processingPreview={route:result.route,signature:JSON.stringify(before),kind,geometry,profile};
- $('processingSummary').textContent=summary+(result.warnings?.length?'\n需檢查：'+result.warnings.slice(0,4).join('；'):'');$('processingReview').hidden=false;
+ $('processingSummary').textContent=summary+(['gsi','dtm'].includes(kind)&&result.route.terrain_sides?' 兩側有效高程 '+result.route.terrain_sides.count+' 點。':'')+(result.warnings?.length?'\n需檢查：'+result.warnings.slice(0,4).join('；'):'');$('processingReview').hidden=false;
  processingMessage('預覽完成，檢查橘色虛線後再套用。');drawMap();
 }
 async function processingRequest(kind,endpoint,options,format){
@@ -33,6 +33,64 @@ $('dtmFile').onchange=async e=>{
   const response=await fetch('/api/dtm-upload/'+encodeURIComponent(start.token),{method:'POST',headers:{'Content-Type':'image/tiff'},body:file});const r=await response.json();if(!response.ok)throw Error(r.error||'DTM 匯入失敗');
   showProcessing(r,before,'dtm',`GeoTIFF：${file.name}；${r.metadata.crs}；${r.count} 個高程點；${r.stats.min_z.toFixed(2)}～${r.stats.max_z.toFixed(2)} m；最大地形坡度 ${r.stats.max_grade_pct.toFixed(2)}%。請確認高程單位及垂直基準正確。`);
  }catch(err){processingMessage(err.message);toast(err.message)}finally{processingLock(false);e.target.value=''}
+};
+let gsiTask=null;
+function gsiProgress(progress){
+ const bar=$('gsiProgress'),text=$('gsiProgressText');
+ if(progress.stage==='scan'){
+  bar.removeAttribute('value');text.textContent=`掃描 ZIP／XML：已檢查 ${progress.source_files||0} 個來源檔案。${progress.current||''}`;
+ }else if(progress.total){
+  bar.max=progress.total;bar.value=progress.covered||0;
+  text.textContent=`沿線高程 ${progress.covered||0}／${progress.total} 點；讀取 ${progress.xml_tiles||0} 個 XML，使用 ${progress.used_tiles||0} 個圖幅`+
+   (progress.skipped_errors?`；略過 ${progress.skipped_errors} 個異常檔案`:'')+`。${progress.current||''}`;
+ }else{bar.removeAttribute('value');text.textContent='正在將 ZIP 傳送至本機程式…';}
+}
+async function gsiWait(task){
+ while(true){
+  if(task.cancelled)throw Error('已取消 GSI 匯入，原路線未變更');
+  const job=await api('gsi-status/'+encodeURIComponent(task.token));
+  gsiProgress(job.progress||{});
+  if(job.state==='done')return job.result;
+  if(job.state==='error')throw Error(job.error||'GSI 匯入失敗');
+  if(['cancelled','cancelling'].includes(job.state))throw Error('已取消 GSI 匯入，原路線未變更');
+  await new Promise(resolve=>setTimeout(resolve,400));
+ }
+}
+async function gsiImport(file=null){
+ if(processingBusy)return;
+ const path=$('gsiPath').value.trim();
+ if(!file&&!path){processingMessage('請填入 GSI ZIP／XML 或資料夾完整路徑');toast('請填入 GSI ZIP 或資料夾完整路徑');return;}
+ clearProcessing();const before=clone(draft),task={token:null,cancelled:false,controller:new AbortController()};gsiTask=task;processingLock(true);
+ $('gsiProgressPanel').hidden=false;$('gsiCancel').disabled=false;gsiProgress({stage:file?'upload':'scan'});
+ processingMessage('正在讀取 GSI 地形，完成後可檢查預覽再套用。');
+ try{
+  if(file&&file.size>2*1024**3)throw Error('GSI ZIP 超過 2 GiB；請改填本機路徑');
+  const start=await api(file?'gsi-start':'gsi-preview',{route:before,path,filename:file?.name,
+   spacing:+$('dtmSpacing').value,method:$('dtmMethod').value,
+   gap_fill_max_m:+$('gsiGapFillMax').value});task.token=start.token;
+  if(task.cancelled){await api('gsi-cancel',{token:task.token});throw Error('已取消 GSI 匯入，原路線未變更');}
+  if(file){
+   const response=await fetch('/api/gsi-upload/'+encodeURIComponent(task.token),{
+    method:'POST',headers:{'Content-Type':'application/zip'},body:file,signal:task.controller.signal});
+   const result=await response.json();if(!response.ok)throw Error(result.error||'GSI ZIP 上傳失敗');
+  }
+  const result=await gsiWait(task);
+  if(task.cancelled)throw Error('已取消 GSI 匯入，原路線未變更');
+  showProcessing(result,before,'gsi',`GSI ZIP：${file?.name||path}；讀取 ${result.metadata.xml_tiles} 個 XML，使用 ${result.metadata.used_tiles} 個圖幅；`+
+   `${result.count} 個高程點；短缺值內插 ${result.metadata.filled_gap_points||0} 點；鄰近有效像素估計 ${result.metadata.partial_pixel_points||0} 點；${result.stats.min_z.toFixed(2)}～${result.stats.max_z.toFixed(2)} m；最大地形坡度 ${result.stats.max_grade_pct.toFixed(2)}%。請檢查高架、隧道與軌道坡度。`);
+ }catch(error){
+  const message=task.cancelled?'已取消 GSI 匯入，原路線未變更':error.message;processingMessage(message);if(!task.cancelled)toast(message);
+  if(task.token)try{await api('gsi-cancel',{token:task.token});}catch{}
+ }finally{
+  gsiTask=null;$('gsiProgressPanel').hidden=true;processingLock(false);$('gsiZipFile').value='';
+ }
+}
+$('gsiPreview').onclick=()=>gsiImport();
+$('gsiZipFile').onchange=e=>e.target.files[0]?gsiImport(e.target.files[0]):undefined;
+$('gsiCancel').onclick=async()=>{
+ const task=gsiTask;if(!task)return;task.cancelled=true;task.controller.abort();$('gsiCancel').disabled=true;
+ $('gsiProgressText').textContent='正在取消，原路線未變更…';
+ if(task.token)try{await api('gsi-cancel',{token:task.token});}catch(error){processingMessage(error.message);}
 };
 $('applyProcessing').onclick=()=>{
  if(!processingPreview||processingBusy)return;

@@ -1,0 +1,1958 @@
+{
+  "version": "0.3.3.2",
+  "name": "東京地下鐵銀座線",
+  "lat": 35.71321596201958,
+  "lon": 139.79940105840654,
+  "projection_lat": 35.681446953246756,
+  "heading": -151.9401430037944,
+  "global_limit": null,
+  "start_time": 28800,
+  "early": 30,
+  "late": 30,
+  "terrain": [
+    [
+      0,
+      0
+    ],
+    [
+      14781.313706122854,
+      0
+    ]
+  ],
+  "segments": [
+    {
+      "length": 300.0000000000002,
+      "radius": 0,
+      "heading": -151.9401430037944,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 167.3212512671325,
+      "radius": 0,
+      "heading": -151.94014300379436,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 25.149465392559197,
+      "radius": 100.1323715280619,
+      "heading": -151.94014300379436,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 12.23620423325284,
+      "radius": 0,
+      "heading": -137.5496097325421,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 22.39304279934933,
+      "radius": 103.48711285574805,
+      "heading": -137.5496097325421,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 13.994920672618644,
+      "radius": 0,
+      "heading": -125.15167140521666,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 13.732122785542723,
+      "radius": 87.66800076833684,
+      "heading": -125.15167140521666,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 5.897258045351955,
+      "radius": 0,
+      "heading": -116.1769865433349,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 13.709432606586471,
+      "radius": 65.13529136736197,
+      "heading": -116.1769865433349,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 19.937509694021603,
+      "radius": 0,
+      "heading": -104.11758508236233,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 28.65160499919391,
+      "radius": 92.97138948290348,
+      "heading": -104.11758508236233,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 21.657305248762093,
+      "radius": 0,
+      "heading": -86.4603676108345,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 38.83893436007247,
+      "radius": 371.69357323668623,
+      "heading": -86.4603676108345,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 90.47220123575171,
+      "radius": 0,
+      "heading": -80.47342788454345,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 37.643056034096226,
+      "radius": 593.9706465226517,
+      "heading": -80.47342788454345,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 16.138140132561134,
+      "radius": 0,
+      "heading": -76.84229181518563,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 37.610297053133834,
+      "radius": 312.8466306166109,
+      "heading": -76.84229181518563,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 128.1802959389454,
+      "radius": 0,
+      "heading": -69.9542160729901,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 158.15410796064253,
+      "radius": -1425.9050697255816,
+      "heading": -69.9542160729901,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 72.14132473855477,
+      "radius": 0,
+      "heading": -76.30917131593985,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 162.9322219908396,
+      "radius": -7916.841830090775,
+      "heading": -76.30917131593985,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 275.77127740566726,
+      "radius": 0,
+      "heading": -77.48834463620014,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 320.62277982790323,
+      "radius": -87223.75159093685,
+      "heading": -77.48834463620014,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 287.1877110559168,
+      "radius": 0,
+      "heading": -77.69895621578509,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 20.91565730889252,
+      "radius": -71.15857485182774,
+      "heading": -77.69895621578509,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 13.543176314625363,
+      "radius": 0,
+      "heading": -94.539918700445,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 11.962338482794298,
+      "radius": -43.272840733018164,
+      "heading": -94.539918700445,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 5.1596161445030395,
+      "radius": 0,
+      "heading": -110.37875656181224,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 12.014573542706476,
+      "radius": -76.85064349724935,
+      "heading": -110.37875656181224,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 84.75328221128542,
+      "radius": 0,
+      "heading": -119.33618782484729,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 34.326860059285856,
+      "radius": 144.13206313379644,
+      "heading": -119.33618782484729,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 14.781446289879497,
+      "radius": 0,
+      "heading": -105.69047872604997,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 34.341885497966416,
+      "radius": 151.32389799669522,
+      "heading": -105.69047872604997,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 56.045437894993995,
+      "radius": 0,
+      "heading": -92.68760789332813,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 23.09190734260654,
+      "radius": -58.096706406046124,
+      "heading": -92.68760789332813,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 10.02891576891922,
+      "radius": 0,
+      "heading": -115.46116793632602,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 23.157805378827735,
+      "radius": -65.67070068962762,
+      "heading": -115.46116793632602,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 11.141796279239669,
+      "radius": 0,
+      "heading": -135.6656807107992,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 24.376986495954164,
+      "radius": -74.09173889072666,
+      "heading": -135.6656807107992,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 45.48892669732797,
+      "radius": 0,
+      "heading": -154.51661422074798,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 48.07986978971779,
+      "radius": -395.2611958268065,
+      "heading": -154.51661422074798,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 20.631103721019628,
+      "radius": 0,
+      "heading": -161.4861160275898,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 48.05114892164276,
+      "radius": -324.318197369251,
+      "heading": -161.4861160275898,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 195.14240338492294,
+      "radius": 0,
+      "heading": -169.97508783459006,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 38.109920155613466,
+      "radius": -31804.207667976443,
+      "heading": -169.97508783459006,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 23.88109964611181,
+      "radius": 0,
+      "heading": -170.04374345416383,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 22.98955116805365,
+      "radius": 206.2849486636922,
+      "heading": -170.04374345416383,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 9.862875076975321,
+      "radius": 0,
+      "heading": -163.65838056965706,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 23.006265827428525,
+      "radius": 377.8714423420216,
+      "heading": -163.65838056965706,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 11.276735222207234,
+      "radius": 0,
+      "heading": -160.16999328614648,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 24.513485391005737,
+      "radius": 233.65965600617668,
+      "heading": -160.16999328614648,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 87.2111246017753,
+      "radius": 0,
+      "heading": -154.1590315391896,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 25.39327625307667,
+      "radius": -142.12103743465823,
+      "heading": -154.1590315391896,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 13.676348294545512,
+      "radius": 0,
+      "heading": -164.39627426956292,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 19.924715705753965,
+      "radius": -298.7125047089247,
+      "heading": -164.39627426956292,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 8.542331287882927,
+      "radius": 0,
+      "heading": -168.21801624534712,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 19.90990213940237,
+      "radius": -172.2209275783712,
+      "heading": -168.21801624534712,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 160.98462888443476,
+      "radius": 0,
+      "heading": -174.84179524332708,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 184.10068780483795,
+      "radius": 105503.5091148686,
+      "heading": -174.84179524332708,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 154.35680688700214,
+      "radius": 0,
+      "heading": -174.74181570231306,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 158.38317659969192,
+      "radius": -8991.791793948778,
+      "heading": -174.74181570231306,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 135.01980360869612,
+      "radius": 0,
+      "heading": -175.7510347515291,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 24.088831649528935,
+      "radius": 245.46251910138278,
+      "heading": -175.7510347515291,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 10.332078481591912,
+      "radius": 0,
+      "heading": -170.12822768521232,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 24.080310607666505,
+      "radius": 204.46351615178497,
+      "heading": -170.12822768521232,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 200.10222686972375,
+      "radius": 0,
+      "heading": -163.38032374053415,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 25.07944291282199,
+      "radius": -192.3803936352158,
+      "heading": -163.38032374053415,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 10.76358067122475,
+      "radius": 0,
+      "heading": -170.84962039957244,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 24.996027775212845,
+      "radius": -104.87953558422006,
+      "heading": -170.84962039957244,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 16.700390660584205,
+      "radius": 0,
+      "heading": 175.49502836213549,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 31.338526990661396,
+      "radius": -123.23508379785684,
+      "heading": 175.49502836213549,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 103.12459682914577,
+      "radius": 0,
+      "heading": 160.92478361213404,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 68.5798669652195,
+      "radius": -2410.927488921686,
+      "heading": 160.92478361213404,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 29.393353534060367,
+      "radius": 0,
+      "heading": 159.29498057793612,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 68.51821987867196,
+      "radius": 636.3650450032821,
+      "heading": 159.29498057793612,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 47.57475598258133,
+      "radius": 0,
+      "heading": 165.46408878025264,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 88.12844524320197,
+      "radius": -1258.7195741109294,
+      "heading": 165.46408878025264,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 348.6166030459392,
+      "radius": 0,
+      "heading": 161.45256145411904,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 84.62054714587065,
+      "radius": -2679.885715203132,
+      "heading": 161.45256145411904,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 36.2689623393656,
+      "radius": 0,
+      "heading": 159.64337974758544,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 84.6125679375422,
+      "radius": 1834.024821412295,
+      "heading": 159.64337974758544,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 169.40944694531825,
+      "radius": 0,
+      "heading": 162.28671531206922,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 17.32852643185979,
+      "radius": 141.16391563596986,
+      "heading": 162.28671531206922,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 7.581039879216004,
+      "radius": 0,
+      "heading": 169.32003841913576,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 17.00125982887717,
+      "radius": 83.71000935289219,
+      "heading": 169.32003841913576,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 7.311403500220983,
+      "radius": 0,
+      "heading": -179.04335513284073,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 16.9613055211923,
+      "radius": 64.4303987243305,
+      "heading": -179.04335513284073,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 49.13787537661324,
+      "radius": 0,
+      "heading": -163.96023845752393,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 53.46653770982399,
+      "radius": -257.7239159347229,
+      "heading": -163.96023845752393,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 38.97501879263249,
+      "radius": 0,
+      "heading": -175.84662837535325,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 21.678465600235306,
+      "radius": 187.58916681861652,
+      "heading": -175.84662837535325,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 9.301124597519202,
+      "radius": 0,
+      "heading": -169.22532605668567,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 21.573212179780594,
+      "radius": 80.69603320951782,
+      "heading": -169.22532605668567,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 72.33608629128648,
+      "radius": 0,
+      "heading": -153.9079187532513,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 89.58431297496811,
+      "radius": 5321.168316588224,
+      "heading": -153.9079187532513,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 591.6335118988835,
+      "radius": 0,
+      "heading": -152.94331798540043,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 55.27311944389664,
+      "radius": -2180.465676367043,
+      "heading": -152.94331798540043,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 23.68974832833175,
+      "radius": 0,
+      "heading": -154.39572170767974,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 55.21331569715874,
+      "radius": 473.0605592732249,
+      "heading": -154.39572170767974,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 122.86589092782721,
+      "radius": 0,
+      "heading": -147.7084384405421,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 161.80082883098268,
+      "radius": 1123.307961541856,
+      "heading": -147.7084384405421,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 283.4833154905999,
+      "radius": 0,
+      "heading": -139.45557730973587,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 30.948039846703033,
+      "radius": -576.2206290716679,
+      "heading": -139.45557730973587,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 13.26663490253793,
+      "radius": 0,
+      "heading": -142.53285704940004,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 30.947196122979953,
+      "radius": 546.0803431738238,
+      "heading": -142.53285704940004,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 449.2733464756941,
+      "radius": 0,
+      "heading": -139.28581886577882,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 82.22630194475202,
+      "radius": -904.4514013039063,
+      "heading": -139.28581886577882,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 60.32987583340729,
+      "radius": 0,
+      "heading": -144.49474447483942,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 31.73959328462697,
+      "radius": 81.05255415168972,
+      "heading": -144.49474447483942,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 17.735814253338063,
+      "radius": 0,
+      "heading": -122.05813211013229,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 23.952249875922018,
+      "radius": 63.72268597641389,
+      "heading": -122.05813211013229,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 10.967986958003422,
+      "radius": 0,
+      "heading": -100.52164464566722,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 22.957501400266285,
+      "radius": 91.75496959015898,
+      "heading": -100.52164464566722,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 9.890580817736137,
+      "radius": 0,
+      "heading": -86.1859858331116,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 22.911131037672988,
+      "radius": 77.83105879893493,
+      "heading": -86.1859858331116,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 45.66695940942379,
+      "radius": 0,
+      "heading": -69.31982555484731,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 61.606042639948924,
+      "radius": 7095.785392406508,
+      "heading": -69.31982555484731,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 198.10042013994783,
+      "radius": 0,
+      "heading": -68.82238009383472,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 44.68046980529183,
+      "radius": 281.33488176351324,
+      "heading": -68.82238009383472,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 19.18912289211288,
+      "radius": 0,
+      "heading": -59.72289576946701,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 44.69809472598942,
+      "radius": -312.1662084783739,
+      "heading": -59.72289576946701,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 501.6526919364076,
+      "radius": 0,
+      "heading": -67.92689770983903,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 54.24659413661293,
+      "radius": 1832.9940325991436,
+      "heading": -67.92689770983903,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 37.91931217579116,
+      "radius": 0,
+      "heading": -66.23125613015542,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 24.605731313017397,
+      "radius": -64.09887786758371,
+      "heading": -66.23125613015542,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 11.346310795615784,
+      "radius": 0,
+      "heading": -88.2254719880552,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 23.533123799207942,
+      "radius": -164.64249147769291,
+      "heading": -88.2254719880552,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 10.102830688878006,
+      "radius": 0,
+      "heading": -96.41502658208402,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 23.534883299473428,
+      "radius": -168.38468669547694,
+      "heading": -96.41502658208402,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 69.3729665245657,
+      "radius": 0,
+      "heading": -104.42317453695962,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 37.11957803863664,
+      "radius": 165.4586981161758,
+      "heading": -104.42317453695962,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 23.106708430603284,
+      "radius": 0,
+      "heading": -91.5692406964609,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 22.95182977105367,
+      "radius": 127.9888003251532,
+      "heading": -91.5692406964609,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 9.862943797062492,
+      "radius": 0,
+      "heading": -81.29456842323661,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 22.96184081031509,
+      "radius": 139.8885679544484,
+      "heading": -81.29456842323661,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 54.672069934903675,
+      "radius": 0,
+      "heading": -71.88982157708467,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 71.22965755951319,
+      "radius": -869.5168336047009,
+      "heading": -71.88982157708467,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 44.56315580671344,
+      "radius": 0,
+      "heading": -76.58341530246803,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 44.53477179238043,
+      "radius": -535.2703209329684,
+      "heading": -76.58341530246803,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 29.84712082504304,
+      "radius": 0,
+      "heading": -81.35045424614451,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 23.040754763136775,
+      "radius": 224.8615611147694,
+      "heading": -81.35045424614451,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 9.883258024084242,
+      "radius": 0,
+      "heading": -75.47956195944597,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 23.02103495853013,
+      "radius": 159.79347004109675,
+      "heading": -75.47956195944597,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 21.04928267383354,
+      "radius": 0,
+      "heading": -67.2251061121096,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 34.887737891135686,
+      "radius": 134.09104323203914,
+      "heading": -67.2251061121096,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 39.55940860695762,
+      "radius": 0,
+      "heading": -52.31791999631759,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 61.494610349977116,
+      "radius": 9192.933883578406,
+      "heading": -52.31791999631759,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 40.8170628521814,
+      "radius": 0,
+      "heading": -51.93464935818658,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 46.286467327480146,
+      "radius": 681.0505965022971,
+      "heading": -51.93464935818658,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 19.84469659245373,
+      "radius": 0,
+      "heading": -48.040637312598655,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 46.29058953558474,
+      "radius": -776.8290285221514,
+      "heading": -48.040637312598655,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 110.67247747247019,
+      "radius": 0,
+      "heading": -51.45484470467712,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 24.675658753465203,
+      "radius": 327.64486611300816,
+      "heading": -51.45484470467712,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 10.988091635730656,
+      "radius": 0,
+      "heading": -47.1397729623628,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 23.782551654330153,
+      "radius": 112.37877528287166,
+      "heading": -47.1397729623628,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 10.433154320089873,
+      "radius": 0,
+      "heading": -35.01435308289665,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 23.424146384634117,
+      "radius": 158.50224792775643,
+      "heading": -35.01435308289665,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 10.05723087679062,
+      "radius": 0,
+      "heading": -26.54693546527473,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 23.411174927418102,
+      "radius": 138.75444342763026,
+      "heading": -26.54693546527473,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 116.8519545677425,
+      "radius": 0,
+      "heading": -16.879774662001736,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 79.20581747503253,
+      "radius": -330.46308062620943,
+      "heading": -16.879774662001736,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 47.945226694451264,
+      "radius": 0,
+      "heading": -30.61250100953605,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 51.88889427915874,
+      "radius": -676.8394787247552,
+      "heading": -30.61250100953605,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 36.084949918742915,
+      "radius": 0,
+      "heading": -35.00499692510796,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 24.072985923992853,
+      "radius": -83.18355695015674,
+      "heading": -35.00499692510796,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 17.11393106698342,
+      "radius": 0,
+      "heading": -51.586164457401495,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 10.76094138435618,
+      "radius": -56.34907397560486,
+      "heading": -51.586164457401495,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 4.625899168136778,
+      "radius": 0,
+      "heading": -62.52789750483719,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 10.763550016223917,
+      "radius": -58.74403026840841,
+      "heading": -62.52789750483719,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 29.495985464082416,
+      "radius": 0,
+      "heading": -73.02608746030664,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 26.037545363683023,
+      "radius": -87.89025245245024,
+      "heading": -73.02608746030664,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 13.892459901324257,
+      "radius": 0,
+      "heading": -90.0,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 20.854974329986824,
+      "radius": -102.4348201874512,
+      "heading": -90.0,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 12.655484116189305,
+      "radius": 0,
+      "heading": -101.66499837433501,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 13.533955159256047,
+      "radius": -101.51446792654423,
+      "heading": -101.66499837433501,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 5.808873122527743,
+      "radius": 0,
+      "heading": -109.30369782854272,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 13.471036550715029,
+      "radius": -49.724415301208936,
+      "heading": -109.30369782854272,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 36.94807449593007,
+      "radius": 0,
+      "heading": -124.82592238054617,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 47.0828336448376,
+      "radius": -1232.3270798677042,
+      "heading": -124.82592238054617,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 316.86660070456975,
+      "radius": 0,
+      "heading": -127.01499028259646,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 34.618882978000784,
+      "radius": 122.19676512235053,
+      "heading": -127.01499028259646,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 14.936701398550387,
+      "radius": 0,
+      "heading": -110.78284302312751,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 34.72098644388184,
+      "radius": 163.35055779729166,
+      "heading": -110.78284302312751,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 73.24359801670585,
+      "radius": 0,
+      "heading": -98.60433558127319,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 22.940640904447953,
+      "radius": -157.41870607268666,
+      "heading": -98.60433558127319,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 9.84914014404571,
+      "radius": 0,
+      "heading": -106.95405421346126,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 22.925725362350487,
+      "radius": -134.58023489839317,
+      "heading": -106.95405421346126,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 99.34565639005348,
+      "radius": 0,
+      "heading": -116.71438273815457,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 119.24667891243392,
+      "radius": 1106.6697145838425,
+      "heading": -116.71438273815457,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 172.05266306720944,
+      "radius": 0,
+      "heading": -110.54060628742427,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 249.517405540123,
+      "radius": -5550.633183425435,
+      "heading": -110.54060628742427,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 458.1218358005485,
+      "radius": 0,
+      "heading": -113.11622131729021,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 35.81061350522095,
+      "radius": -1060.996342093031,
+      "heading": -113.11622131729021,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 20.40589507251274,
+      "radius": 0,
+      "heading": -115.05006117537658,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 25.569394630148356,
+      "radius": -103.61450584125035,
+      "heading": -115.05006117537658,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 12.482908758846849,
+      "radius": 0,
+      "heading": -129.18918566492007,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 22.68417331141447,
+      "radius": -111.55701637951725,
+      "heading": -129.18918566492007,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 9.755425509772879,
+      "radius": 0,
+      "heading": -140.8397965782287,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 22.75292173844752,
+      "radius": -317.5751805132616,
+      "heading": -140.8397965782287,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 91.5517139261296,
+      "radius": 0,
+      "heading": -144.94479743219205,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 110.84745313286105,
+      "radius": 5680.94418252972,
+      "heading": -144.94479743219205,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 385.2414223746989,
+      "radius": 0,
+      "heading": -143.82683340539904,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 138.51054775993478,
+      "radius": 188786.72862606632,
+      "heading": -143.82683340539904,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 103.74012841517415,
+      "radius": 0,
+      "heading": -143.78479618243085,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 49.71427157376195,
+      "radius": 510.2972017610563,
+      "heading": -143.78479618243085,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 21.322983908571416,
+      "radius": 0,
+      "heading": -138.20291579407333,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 49.60942125298331,
+      "radius": 266.0831146360295,
+      "heading": -138.20291579407333,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 171.4001287545881,
+      "radius": 0,
+      "heading": -127.52050001669252,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 152.77834806761595,
+      "radius": -8781.871629458106,
+      "heading": -127.52050001669252,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 106.05609087304143,
+      "radius": 0,
+      "heading": -128.5172755236234,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 71.58871619998857,
+      "radius": 903.5139765199084,
+      "heading": -128.5172755236234,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 57.716251445314995,
+      "radius": 0,
+      "heading": -123.97752140181343,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 17.570266865726722,
+      "radius": 161.72879129334714,
+      "heading": -123.97752140181343,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 7.53752944103929,
+      "radius": 0,
+      "heading": -117.75288985492506,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 17.55503662817771,
+      "radius": 117.85242345940907,
+      "heading": -117.75288985492506,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 86.38385597130778,
+      "radius": 0,
+      "heading": -109.21823712172451,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 84.12888224436045,
+      "radius": -942.8890786649067,
+      "heading": -109.21823712172451,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 78.17154372460229,
+      "radius": 0,
+      "heading": -114.3304289975496,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    },
+    {
+      "length": 299.99999999999983,
+      "radius": 0,
+      "heading": -114.33042899754965,
+      "mode": "ground",
+      "offset": 0,
+      "limit": null
+    }
+  ],
+  "stations": [
+    {
+      "name": "田原町",
+      "osm_node": 1926189624,
+      "center": 1072.6401,
+      "platform": null,
+      "arrival": null,
+      "dwell": 25,
+      "stop_enabled": true
+    },
+    {
+      "name": "稲荷町",
+      "osm_node": 270339450,
+      "center": 1822.8733,
+      "platform": null,
+      "arrival": null,
+      "dwell": 25,
+      "stop_enabled": true
+    },
+    {
+      "name": "上野",
+      "osm_node": 1926189615,
+      "center": 2435.8845,
+      "platform": null,
+      "arrival": null,
+      "dwell": 25,
+      "stop_enabled": true
+    },
+    {
+      "name": "上野広小路",
+      "osm_node": 1926189616,
+      "center": 3026.4626,
+      "platform": null,
+      "arrival": null,
+      "dwell": 25,
+      "stop_enabled": true
+    },
+    {
+      "name": "末広町",
+      "osm_node": 1926189621,
+      "center": 3588.7402,
+      "platform": null,
+      "arrival": null,
+      "dwell": 25,
+      "stop_enabled": true
+    },
+    {
+      "name": "神田",
+      "osm_node": 1926189625,
+      "center": 4633.4463,
+      "platform": null,
+      "arrival": null,
+      "dwell": 25,
+      "stop_enabled": true
+    },
+    {
+      "name": "三越前",
+      "osm_node": 6242231343,
+      "center": 5413.1634,
+      "platform": null,
+      "arrival": null,
+      "dwell": 25,
+      "stop_enabled": true
+    },
+    {
+      "name": "日本橋",
+      "osm_node": 1926189620,
+      "center": 6002.3231,
+      "platform": null,
+      "arrival": null,
+      "dwell": 25,
+      "stop_enabled": true
+    },
+    {
+      "name": "京橋",
+      "osm_node": 1926189617,
+      "center": 6666.3854,
+      "platform": null,
+      "arrival": null,
+      "dwell": 25,
+      "stop_enabled": true
+    },
+    {
+      "name": "銀座",
+      "osm_node": 6272039608,
+      "center": 7400.7633,
+      "platform": null,
+      "arrival": null,
+      "dwell": 25,
+      "stop_enabled": true
+    },
+    {
+      "name": "新橋",
+      "osm_node": 6230838995,
+      "center": 8224.6913,
+      "platform": null,
+      "arrival": null,
+      "dwell": 25,
+      "stop_enabled": true
+    },
+    {
+      "name": "虎ノ門",
+      "osm_node": 1926189626,
+      "center": 9090.9384,
+      "platform": null,
+      "arrival": null,
+      "dwell": 25,
+      "stop_enabled": true
+    },
+    {
+      "name": "溜池山王",
+      "osm_node": 3669097865,
+      "center": 9861.5153,
+      "platform": null,
+      "arrival": null,
+      "dwell": 25,
+      "stop_enabled": true
+    },
+    {
+      "name": "赤坂見附",
+      "osm_node": 6210447374,
+      "center": 10552.8933,
+      "platform": null,
+      "arrival": null,
+      "dwell": 25,
+      "stop_enabled": true
+    },
+    {
+      "name": "青山一丁目",
+      "osm_node": 4416024078,
+      "center": 11947.5472,
+      "platform": null,
+      "arrival": null,
+      "dwell": 25,
+      "stop_enabled": true
+    },
+    {
+      "name": "外苑前",
+      "osm_node": 1926189618,
+      "center": 12548.3331,
+      "platform": null,
+      "arrival": null,
+      "dwell": 25,
+      "stop_enabled": true
+    },
+    {
+      "name": "表参道",
+      "osm_node": 6226170642,
+      "center": 13336.785,
+      "platform": null,
+      "arrival": null,
+      "dwell": 25,
+      "stop_enabled": true
+    },
+    {
+      "name": "渋谷",
+      "osm_node": 6219196068,
+      "center": 14481.3137,
+      "platform": null,
+      "arrival": null,
+      "dwell": 25,
+      "stop_enabled": true
+    }
+  ],
+  "start_station": {
+    "name": "浅草",
+    "osm_node": 1926189622,
+    "center": 300.0001,
+    "platform": null,
+    "arrival": null,
+    "dwell": 25,
+    "stop_enabled": true
+  },
+  "source": {
+    "provider": "OpenStreetMap contributors",
+    "relation_id": 443281,
+    "url": "https://www.openstreetmap.org/relation/443281",
+    "license": "ODbL-1.0",
+    "retrieved": "2026-09-28",
+    "note": "依 OSM 軌道節點建立；2m 折線簡化及相切圓弧近似。兩端各加 300m 遊戲緩衝段，非實際止擋。高程 0m 為待匯入 DEM 的佔位；未重建真實橋隧、坡度、號誌與限速。環線為單圈班次，非無限循環。"
+  },
+  "recommended_train": "ginza1000"
+}
