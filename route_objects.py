@@ -41,7 +41,7 @@ def migrate(data):
     version = out.get('schema_version', 1)
     if isinstance(version, bool) or version not in (1, 2):
         raise ValueError('不支援的路線 schema_version，請使用對應新版程式')
-    out.update(schema_version=SCHEMA_VERSION, version='0.5.0.2')
+    out.update(schema_version=SCHEMA_VERSION, version='0.5.0.3')
     used = set()
     identity(out.get('segments', []), 'seg', used)
     identity(out.get('stations', []), 'station', used)

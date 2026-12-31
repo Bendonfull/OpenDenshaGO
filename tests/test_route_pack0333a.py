@@ -20,6 +20,9 @@ class PackTests(unittest.TestCase):
                 Route(json.loads(path.read_text(encoding='utf-8')), editing=True)
 
     def test_route_points_and_signs(self):
+        # CSV retains historical 0.3 pre/post refit speeds. Compare the
+        # same locations to the public build with cant and current trains.
+        baseline = json.loads((ROOT/'tests/limits0502.json').read_text('utf-8'))
         points = {}
         with (ROOT / 'route_changes.csv').open(encoding='utf-8-sig') as source:
             for name, train, lo, hi, pos, old, new, rev_old, rev_new, offset, *_ in list(csv.reader(source))[1:]:
@@ -30,7 +33,7 @@ class PackTests(unittest.TestCase):
                 self.assertGreater(int(new)+int(rev_new), int(old)+int(rev_old))
                 points.setdefault(name, []).append((train, float(pos)*1000, int(new), int(rev_new)))
         paths = {p.stem:p for p in (ROOT / 'routes').glob('*.json')}
-        self.assertEqual(len(paths), 16)
+        self.assertEqual(len(paths), 17)
         self.assertEqual(set(points), set(paths))
         for name, path in paths.items():
             with self.subTest(name=name):
@@ -40,7 +43,8 @@ class PackTests(unittest.TestCase):
                 self.assertFalse(route.warnings)
                 self.assertFalse([x for x in object_issues(data) if x['severity']=='error'])
                 train = TRAINS[data['recommended_train']]
-                for tid, pos, fwd, back in points[name]:
+                self.assertEqual(len(points[name]), len(baseline[name]))
+                for (tid, pos, _, _), (fwd, back) in zip(points[name], baseline[name]):
                     self.assertEqual(tid, data['recommended_train'])
                     self.assertEqual(route.speed_limit(pos, train), fwd)
                     self.assertEqual(rev.speed_limit(route.length-pos, train), back)

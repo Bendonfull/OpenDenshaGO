@@ -84,9 +84,9 @@ class Terrain341(unittest.TestCase):
 
     def test_real_pack(self):
         routes=list((Path(__file__).resolve().parents[1]/'routes').glob('*.json'))
-        self.assertEqual(len(routes),16)
+        self.assertEqual(len(routes),17)
         for file in routes:
             d=json.loads(file.read_text('utf-8'))
             self.assertTrue(d['landscape']['enabled'])
-            self.assertEqual(d['version'],'0.4.2.1')
+            self.assertEqual(d['version'],'0.4.3.2')
             self.assertEqual(d['terrain_sides']['offsets'],[-400,-180,-80,-30,30,80,180,400])

@@ -23,7 +23,7 @@ const el=id=>w.document.getElementById(id),snapshot=()=>JSON.parse(run('JSON.str
 run('currentTab="editor";fillEditor()');
 const change=(id,value)=>{el(id).value=value;el(id).dispatchEvent(new w.Event('change',{bubbles:true}));};
 check('auto visibility ranges are visible and read only',()=>{assert.equal(el('envVisibilityMode').value,'auto');assert.equal(el('envVisibility_fog_min_m').value,'80');assert.equal(el('envVisibility_fog_min_m').disabled,true);});
-el('envVisibilityEnabled').checked=true;change('envVisibilityMode','custom');change('envVisibilityPeriod','10');change('envVisibility_fog_min_m','100');change('envVisibility_fog_max_m','500');el('envVisibilityApply').click();
+el('envVisibilityEnabled').checked=true;change('envVisibilityMode','custom');change('envVisibilityPattern','cycle');change('envVisibilityPeriod','10');change('envVisibility_fog_min_m','100');change('envVisibility_fog_max_m','500');el('envVisibilityApply').click();
 check('workshop visibility saves custom ranges and cycle',()=>{const c=snapshot().environment.visibility;assert.equal(c.enabled,true);assert.equal(c.ranges.fog.min_m,100);assert.equal(c.ranges.fog.max_m,500);assert.equal(c.period_seconds,10);});
 let saved=snapshot();change('envVisibility_fog_min_m','900');el('envVisibilityApply').click();
 check('inverted visibility bounds do not mutate the route',()=>assert.deepEqual(snapshot(),saved));
@@ -38,7 +38,7 @@ g.environment.set_visibility(p['current'])
 if p['request']['action']=='visibility':g.environment.set_visibility(p['request']['visibility'])
 else:g.environment.set_weather(p['request']['weather'])
 print(json.dumps(g.state()))`],{cwd:fileURLToPath(new URL('../',import.meta.url)),encoding:'utf8',input:JSON.stringify({route:fixture.route,weather:JSON.parse(run('JSON.stringify(state.environment.weather)')),current:JSON.parse(run('JSON.stringify(state.environment.visibility_config)')),request})}));result.session_id='test-service';return {ok:true,json:async()=>result};};
-el('liveVisibilityEnabled').checked=true;change('liveVisibilityMode','custom');change('liveVisibilityPeriod','10');change('liveVisibility_fog_min_m','100');change('liveVisibility_fog_max_m','500');await el('liveVisibilityApply').onclick();
+el('liveVisibilityEnabled').checked=true;change('liveVisibilityMode','custom');change('liveVisibilityPattern','cycle');change('liveVisibilityPeriod','10');change('liveVisibility_fog_min_m','100');change('liveVisibility_fog_max_m','500');await el('liveVisibilityApply').onclick();
 check('session visibility sends validated settings without changing the workshop route',()=>{assert.equal(sent.at(-1).action,'visibility');assert.equal(sent.at(-1).visibility.ranges.fog.max_m,500);assert.deepEqual(snapshot().environment.visibility.mode,'auto');assert.match(el('liveVisibilityStatus').textContent,/已套用本班次/);});
 change('liveWeather','fog');await el('applyLiveWeather').onclick();
 check('weather application keeps visibility settings and shows the current variation',()=>{assert.equal(sent.at(-1).weather,'fog');assert.equal(JSON.parse(run('JSON.stringify(state.environment.visibility_config)')).ranges.fog.max_m,500);assert.match(el('weatherBadge').textContent,/500 m（變化中）/);assert.equal(el('liveVisibility_fog_max_m').value,'500');});

@@ -30,7 +30,7 @@ MAX_KEYS = 30000
 # OpenFreeMap offline policy applies per explicit user action, including retries.
 MAP_BYTES = 50_000_000
 MAP_REQUESTS = 3000
-USER_AGENT = 'OpenDenshaGO/0.5.0.2 (Rail simulator; user-requested offline corridor)'
+USER_AGENT = 'OpenDenshaGO/0.5.0.3 (Rail simulator; user-requested offline corridor)'
 KEY = re.compile(r'(13|14)/([0-9]{1,5})/([0-9]{1,5})')
 
 

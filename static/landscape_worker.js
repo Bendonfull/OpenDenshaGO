@@ -1,5 +1,5 @@
 'use strict';
-importScripts('landscape_tiles.js?v=0.5.0.2');
+importScripts('landscape_tiles.js?v=0.5.0.3');
 const {decode,origin,height}=LandTiles;
 const size=1024,cacheName='odgo-map-341',tiles=new Map(),failed=new Map();
 let catalog,latest,busy=false;

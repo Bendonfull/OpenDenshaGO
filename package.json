@@ -1,6 +1,6 @@
 {
   "name": "opendenshago",
-  "version": "0.5.0.2",
+  "version": "0.5.0.3",
   "private": true,
   "description": "Development tests only; Python game needs no npm installation",
   "scripts": {

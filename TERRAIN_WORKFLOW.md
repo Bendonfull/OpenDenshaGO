@@ -1,8 +1,8 @@
-> **0.3.1.3a 修正：** 原始 GSI ZIP 遇到 DEM 空值，可設定最多 300 m 的短缺值內插（0＝停用）；估計值會在預覽中標記，長缺口仍須補 DEM10B。詳見 [0.3.1.3a 更新說明](RELEASE_0.3.1.3a.md)。
+> **0.3.1.3a 修正：** 原始 GSI ZIP 遇到 DEM 空值，可設定最多 300 m 的短缺值內插（0＝停用）；估計值會在預覽中標記，長缺口仍須補 DEM10B。詳見 [0.3.1.3a 版本說明](CHANGELOG.md#v0-3-1-3a)。
 
 # 0.3.1.3 日本 GSI ZIP 直接匯入
 
-日本國土地理院 GML DEM 可在工坊直接從 ZIP、外層 ZIP、資料夾或 XML 沿線取樣，不必先跑 QGIS。使用「路線工坊 → 02 → 日本 GSI DEM ZIP／XML → 路線地形」，選來源並預覽，確認後套用及下載 JSON。輸入資料夾可填 `G:\OpenDenshaGO\terrain`。以下 GeoTIFF／QGIS 流程仍可用；完整直接匯入操作與限制見 [RELEASE_0.3.1.3.md](RELEASE_0.3.1.3.md)。
+日本國土地理院 GML DEM 可在工坊直接從 ZIP、外層 ZIP、資料夾或 XML 沿線取樣，不必先跑 QGIS。使用「路線工坊 → 02 → 日本 GSI DEM ZIP／XML → 路線地形」，選來源並預覽，確認後套用及下載 JSON。輸入資料夾可填 `G:\OpenDenshaGO\terrain`。以下 GeoTIFF／QGIS 流程仍可用；完整直接匯入操作與限制見 [0.3.1.3 版本說明](CHANGELOG.md#v0-3-1-3)。
 
 # 路線地面高程取得與 CSV 回匯（0.1.4）
 

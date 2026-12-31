@@ -4,7 +4,7 @@ const selectedSegments=new Set();let selectionAnchor=null;
 let segmentPage=0,stationPage=0;const PAGE_SIZE=100;
 let tool='select',selectedNode=-1,selectedSegment=-1,drag=null,pendingStart=null,hoverWorld=null;
 let editGeom={nodes:[],pieces:[],length:0},view=null,offlineRef=null,previewSerial=0,serverError='',mapReady=false;
-function editorAccepted(){window.TripPicker?.reset();$('reverseTimetable').hidden=true;if(window.invalidateRouteCheck)invalidateRouteCheck();if(window.resetObjectEditor)resetObjectEditor();if(window.resetAnnouncementEditor)resetAnnouncementEditor();selectedSegments.clear();selectionAnchor=null;resetSegmentRange();elevationView=null;elevationCursor=null;segmentPage=stationPage=0;draft.version='0.5.0.2';selectedNode=selectedSegment=-1;pendingStart=null;view=null;offlineRef=null;}
+function editorAccepted(){window.TripPicker?.reset();$('reverseTimetable').hidden=true;if(window.invalidateRouteCheck)invalidateRouteCheck();if(window.resetObjectEditor)resetObjectEditor();if(window.resetAnnouncementEditor)resetAnnouncementEditor();selectedSegments.clear();selectionAnchor=null;resetSegmentRange();elevationView=null;elevationCursor=null;segmentPage=stationPage=0;draft.version='0.5.0.3';selectedNode=selectedSegment=-1;pendingStart=null;view=null;offlineRef=null;}
 function fillRecommendedTrain(){
  const select=$('recommendedTrain');
  select.replaceChildren(new Option('沿用駕駛室所選車型',''),
@@ -48,9 +48,9 @@ $('addArc').onclick=()=>mutate(()=>{const s=defaults(),end=editGeom.pieces.at(-1
 $('addStation').onclick=()=>mutate(()=>{draft.stations.push({name:'新站',center:Math.max(0,editGeom.length-250),platform:null,arrival:null,dwell:20});stationPage=Math.floor((draft.stations.length-1)/PAGE_SIZE)});
 function editRadius(){if(selectedSegment<0||tool!=='select')return;mutate(()=>{const geo=G.geometry(draft),r=+$('drawRadius').value*+$('arcSide').value,g=G.arc(geo.nodes[selectedSegment],geo.nodes[selectedSegment+1],r);draft.segments[selectedSegment]={...draft.segments[selectedSegment],radius:r,length:g.length,heading:g.h*180/Math.PI};draft=G.align(draft,Math.max(1,selectedSegment));});}
 $('drawRadius').onchange=editRadius;$('arcSide').onchange=editRadius;
-$('apply').onclick=async()=>{try{accept(await api('load',{route:draft,train:workshopTrainId(),player_trip:window.TripPicker?.choice(),...(draft.traffic?.enabled?{direction:$('aiDirection').value}:{})}),true);await tab('drive');toast('0.5.0.2 路線已套用，按 P 發車')}catch(e){toast(e.message)}};
+$('apply').onclick=async()=>{try{accept(await api('load',{route:draft,train:workshopTrainId(),player_trip:window.TripPicker?.choice(),...(draft.traffic?.enabled?{direction:$('aiDirection').value}:{})}),true);await tab('drive');toast('0.5.0.3 路線已套用，按 P 發車')}catch(e){toast(e.message)}};
 function download(name,text,mime='application/json'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:mime}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-$('save').onclick=()=>download(routeFilename()+'.json',JSON.stringify({...draft,version:'0.5.0.2'},null,2));
+$('save').onclick=()=>download(routeFilename()+'.json',JSON.stringify({...draft,version:'0.5.0.3'},null,2));
 $('load').onchange=async event=>{
  const file=event.target.files[0];
  if(!file)return;

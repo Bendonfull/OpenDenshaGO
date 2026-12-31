@@ -5,7 +5,7 @@
  const levels={normal:[90,120],hard:[60,75],expert:[30,45],master:[15,25],precise:[5,10]};
  const palette=['#6ee3cf','#7db2ff','#f3c26c','#ff8886','#ce9dfd','#90d983','#ff99cb'];
  const regionOf=r=>!r||r.data?'local':['metro','c341','krtc','hsr'].includes(r.train)?'tw':'jp';
- const short=s=>routeTitle(s).replace(/[（(].*$/,'').replace(/_(?:一圈|含.*|.*至.*)$/,'').replaceAll('_',' ').replace(' 簡化版','');
+ const short=s=>s.startsWith('台灣高鐵西部走廊') || s==='台灣高鐵 南港至左營 簡化版'?routeTitle(s):routeTitle(s).replace(/[（(].*$/,'').replace(/_(?:一圈|含.*|.*至.*)$/,'').replaceAll('_',' ').replace(' 簡化版','');
  let lines=[],region='all',selected,line,tables=[],items=[],active,generation=0,busy=false;
  function hint(s,error=false){put('qHint',s);$('qHint').classList.toggle('error',error)}
  function list(){
@@ -17,6 +17,12 @@
    button.style.setProperty('--lineColor',palette[i%palette.length]);
    button.setAttribute('aria-pressed',r===selected);button.title=routeTitle(r.title);
    button.innerHTML='<i></i><div><b>'+escapeHTML(short(r.title))+'</b><span>'+escapeHTML(r.start+' → '+r.end)+'　·　'+r.km+' km</span></div><em>'+({jp:'JP',tw:'TW',local:'JSON'})[area]+'</em>';
+   const title=short(r.title), split=title.indexOf('（2027年');
+   if(split>0){
+    const text=button.querySelector('b'),date=document.createElement('small');
+    text.textContent=title.slice(0,split);date.textContent=title.slice(split);
+    date.className='qEdition';text.append(date);
+   }
    button.onclick=()=>pick(r);box.append(button);
   });
   put('qCount',box.childElementCount+' 條');
@@ -40,7 +46,7 @@
    const data=r.data||await api('route-file?file='+encodeURIComponent(r.file));
    if(n!==generation)return;
    line=data;tables=[data.traffic?.weekday,...(data.traffic?.alternate_days||[])].filter(Boolean);
-   put('qName',short(r.title));put('qMeta',r.km+' km　 /　'+r.stations+' 站　 /　'+(data.gauge_mm||1435)+' mm');
+   put('qName',short(r.title));put('qMeta','');
    options('qDir',[['forward',r.start+' → '+r.end],...(data.start_station?[['backward',r.end+' → '+r.start]]:[])]);
    $('qClock').value=clock(data.start_time??28800);$('qDay').replaceChildren();
    $('qLoad').value='';$('qChance').value=data.operational_events?.probability_percent??10;
@@ -181,7 +187,7 @@
   $('qChance').disabled=emptyRun()||!['single','multi'].includes(val('qEvents'));
   $('qLoad').disabled=emptyRun()||val('qDemand')==='none';
   $('qStart').disabled=busy||!active||!!active.error;
-  put('qMeta',(active?.partial?active.km+' km　 /　'+(active.stops.length+active.pass)+' 站':selected.km+' km　 /　'+selected.stations+' 站')+'　 /　'+(line.gauge_mm||1435)+' mm');
+  put('qMeta',(selected.title.includes('2027年3月15日起')?'第一階段預告班表　':'')+(active?.partial?active.km+' km　 /　'+(active.stops.length+active.pass)+' 站':selected.km+' km　 /　'+selected.stations+' 站')+'　 /　'+(line.gauge_mm||1435)+' mm');
   put('qEnds',active?.ends||(val('qDir')==='forward'?selected.start+'　→　'+selected.end:selected.end+'　→　'+selected.start));
   put('qSummary',active?.title||'請選擇發車時間或班次');
   put('qService',active?'停靠 '+active.stops.length+' 站（含起站）　·　通過 '+active.pass+' 站':'無符合的班次');

@@ -156,7 +156,7 @@ class Special(unittest.TestCase):
 
     def test_catalog(self):
         files=list((Path(__file__).resolve().parents[1]/'routes').glob('*.json'))
-        self.assertEqual(len(files),16)
+        self.assertEqual(len(files),17)
         for path in files:
             d=json.loads(path.read_text(encoding='utf-8'))
             t=d['traffic']['weekday']

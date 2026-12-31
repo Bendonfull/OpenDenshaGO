@@ -9,7 +9,7 @@ import copy
 import math
 import random
 from track_environment import exposure_profile
-from visibility import (settings as visibility_settings, outdoor_visibility, PRESETS as VISIBILITY_PRESETS,
+from visibility import (settings as visibility_settings, variation, PRESETS as VISIBILITY_PRESETS,
                         DENSE_FOG_VISIBILITY_M)
 
 WEATHER = {
@@ -360,6 +360,8 @@ class Environment:
         self.passengers = initial_passengers(self.model, self.config,rng=self.passenger_rng)
         self.weather = self.config['weather'];self.cursor = 0;self.revision = 0
         self.visibility_config=copy.deepcopy(self.config['visibility'])
+        self.visibility_seed=random.SystemRandom().getrandbits(52)
+        self.visibility_since=0.
         self.profile=exposure_profile(game.route) if self.config['enabled'] else None
         self.next_random_at=None;self.weather_history=[]
         if self.config['enabled'] and self.config['weather_random']['enabled']:self.next_random_at=self._interval()
@@ -421,6 +423,7 @@ class Environment:
             drawn=self.next_random_at if self.next_random_at is not None else math.inf
             at=min(fixed,drawn)
             if at>self.game.t:break
+            previous=self.weather
             if fixed<drawn:
                 self.weather=rows[self.cursor]['weather'];self.cursor+=1;source='scheduled'
             else:
@@ -428,6 +431,7 @@ class Environment:
                 if not choices:choices=[k for k,v in weights.items() if v>0]
                 self.weather=self.weather_rng.choices(choices,weights=[weights[k] for k in choices],k=1)[0]
                 self.next_random_at=at+self._interval();source='random'
+            if self.weather!=previous:self.restart_visibility(at)
             self.weather_history.append(dict(at=at,weather=self.weather,source=source));changed=True
             self.game.emit('weather.changed',weather=self.weather,message='天氣轉為'+WEATHER[self.weather]['name'])
         if changed:
@@ -447,6 +451,7 @@ class Environment:
         if not self.config['enabled'] or weather not in WEATHER:
             raise ValueError('請先在工坊啟用新物理，並選擇有效天氣')
         before=planning_weather(self.config,self.weather,self.game.t)
+        if self.weather!=weather:self.restart_visibility(self.game.t)
         self.weather = weather;self.apply(replan=before!=planning_weather(self.config,self.weather,self.game.t),defer_prediction=True)
         self.game.emit('weather.changed', weather=weather, message='天氣改為'+WEATHER[weather]['name'])
 
@@ -459,10 +464,14 @@ class Environment:
         self.passengers = integer(count, 0, int(self.model['max_passengers']), '乘客人數')
         self.apply()
 
+    def restart_visibility(self,at):
+        self.visibility_seed+=1
+        self.visibility_since=at
+
     def set_visibility(self,raw):
         if not self.config['enabled']:raise ValueError('請先在工坊啟用天氣與載重')
         config=visibility_settings(raw)  # Validate completely before changing this service.
-        self.visibility_config=config;self.revision+=1
+        self.visibility_config=config;self.restart_visibility(self.game.t);self.revision+=1
 
     def open_doors(self, station, terminal=False):
         if not passengers_enabled(self.config):
@@ -485,14 +494,17 @@ class Environment:
         dense_fog=g.incidents.dense_fog_at(g.s) if hasattr(g,'incidents') else False
         profile=self.profile or (exposure_profile(g.route) if dense_fog else None)
         sheltered=bool(profile and profile.inside(g.s));visual=profile.factor(g.s) if profile else 1
-        outdoor=DENSE_FOG_VISIBILITY_M if dense_fog else outdoor_visibility(self.weather,w['visibility_m'],g.t,self.visibility_config)
+        outdoor,pattern,low,high=variation(self.weather,w['visibility_m'],g.t,self.visibility_config,
+                                             self.visibility_seed,self.visibility_since)
+        if dense_fog:outdoor=low=high=DENSE_FOG_VISIBILITY_M;pattern='incident'
         visible_weather=self.config['enabled'] or dense_fog
         visibility=1/(1/5000+(1/outdoor-1/5000)*visual)
         return dict(enabled=self.config['enabled'], passengers_enabled=passengers_enabled(self.config), compatible=not bool(d), weather=self.weather,
                     weather_name='特濃霧' if dense_fog else w['name'],visibility_m=round(visibility,2) if visible_weather else 5000,
                     dense_fog=dense_fog,dense_fog_visibility_m=DENSE_FOG_VISIBILITY_M,
                     outdoor_visibility_m=round(outdoor,2),visibility_config=copy.deepcopy(self.visibility_config),
-                    visibility_presets=VISIBILITY_PRESETS,
+                    visibility_presets=VISIBILITY_PRESETS,visibility_pattern=pattern,
+                    visibility_band=[round(low,2),round(high,2)],
                     visibility_variation_active=self.config['enabled'] and self.visibility_config['enabled'] and self.weather in VISIBILITY_PRESETS,
                     rain=w['rain'] if self.config['enabled'] and not sheltered else 0,adhesion_mu=d['mu'] if d else None,
                     sheltered=sheltered,weather_exposure=d.get('exposure',1) if d else 1,visual_exposure=visual,

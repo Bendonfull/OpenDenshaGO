@@ -23,7 +23,7 @@ def restore(g):
 class CalendarTests(unittest.TestCase):
     def test_embedded_service_days(self):
         paths=sorted((ROOT/'routes').glob('*.json'))
-        self.assertEqual(len(paths),16)
+        self.assertEqual(len(paths),17)
         for path in paths:
             d=json.loads(path.read_text(encoding='utf-8'))
             t=d['traffic']

@@ -438,7 +438,7 @@ function create(scene, platformEdges) {
 
     function draw(near, far, state, quality, emit) {
         const detail = {performance: 100, balanced: 180, high: 260}[quality] ?? 260;
-        const night = nightAmount(state.clock);
+        const night = state.solar?.night ?? nightAmount(state.clock);
         const motion = state.stationDoorMotion;
         const drawMesh = faces => {
             if (emit.visible && !emit.visible(faces)) return;

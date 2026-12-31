@@ -164,7 +164,7 @@ class PackTests(unittest.TestCase):
 
     def test_real_routes_cover_cab(self):
         files=sorted((ROOT/'routes').glob('*.json'))
-        self.assertEqual(len(files),16)
+        self.assertEqual(len(files),17)
         for file in files:
             data=json.loads(file.read_text('utf8'))
             _,length,keys=plan_route(data)

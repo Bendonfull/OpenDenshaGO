@@ -656,12 +656,17 @@ function draw(c,w,h,scene,state,options={}){
  const near=overlay?.overhead?Math.max(scene.first,state.s-quality.distance/2):state.s+.2;
  const dimensional=!overlay&&options.lighting==='dynamic';
  const time=((state.clock??43200)%86400)/86400,angle=(time-.25)*Math.PI*2;
- const day=clamp(Math.sin(angle)*3+.25,0,1);
- const sun=dimensional?{day,x:Math.cos(angle),y:-.46,z:Math.max(0,Math.sin(angle))}:null;
- const night=scene.structures?.active?root.RailStationStructures.nightAmount(state.clock):dimensional?1-day:0;
+ const solar=state.solar;
+ const day=solar?.day??clamp(Math.sin(angle)*3+.25,0,1);
+ const sun=dimensional?(solar||{day,x:Math.cos(angle),y:-.46,z:Math.max(0,Math.sin(angle))}):null;
+ const night=solar?.night??(scene.structures?.active?root.RailStationStructures.nightAmount(state.clock):dimensional?1-day:0);
+ const clouds=atmosphere?(weather.sky_overcast??(weather.weather==='clear'?0:1)):0;
+ const warm=(solar?.warm||0)*(1-.82*clouds);
+ const facing=solar?clamp((solar.x*eyeSin+solar.y*eyeCos+1)/2,0,1):0;
+ const glowAmount=warm*(.40+.60*facing);
  // Blend ambient night shading by distance from an automatically lit platform.
  const ambientNight=night*(1-(scene.structures?.undergroundLightBlend(state.s)??0));
- const fogRGB=[186-146*ambientNight,196-149*ambientNight,199-142*ambientNight];
+ const fogRGB=[186-146*ambientNight+68*glowAmount,196-149*ambientNight+23*glowAmount,199-142*ambientNight-17*glowAmount];
  function rgb(values){return '#'+values.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');}
  function tint(color,depth,maxMix=1,glow=false){
   if((!atmosphere&&!ambientNight&&!dimensional)||!/^#[a-f0-9]{6}$/i.test(color))return color;
@@ -680,9 +685,16 @@ function draw(c,w,h,scene,state,options={}){
          Math.round((code&255)*light+fogRGB[2]*mix);
  }
  if(!overlay){
- const sky=c.createLinearGradient(0,0,0,h),overcast=atmosphere?(weather.sky_overcast??(weather.weather==='clear'?0:1)):0;
+ const sky=c.createLinearGradient(0,0,0,h),overcast=clouds;
  const top=[84,133,158].map((v,i)=>(v*(1-overcast)+[137,157,167][i]*overcast)*(1-night)+[12,22,44][i]*night);
- sky.addColorStop(0,rgb(top));sky.addColorStop(.5,tint('#cfddd9',visibility));sky.addColorStop(1,tint('#83967b',visibility));
+ sky.addColorStop(0,rgb(top));
+ if(solar){
+  const blend=(a,b,f)=>a.map((v,i)=>v+(b[i]-v)*f);
+  const rim=blend(fogRGB,[255,158,93],glowAmount*.86);
+  sky.addColorStop(.23,rgb(blend(blend(top,rim,.48),[184,105,133],warm*.43)));
+  sky.addColorStop(.40,rgb(rim));
+ }else sky.addColorStop(.5,tint('#cfddd9',visibility));
+ sky.addColorStop(1,tint('#83967b',visibility));
  c.fillStyle=sky;c.fillRect(0,0,w,h);
  c.fillStyle=tint(scene.tunnelAt(state.s)?'#787d7c':'#667e68',visibility);c.fillRect(0,horizon,w,h-horizon);
  }

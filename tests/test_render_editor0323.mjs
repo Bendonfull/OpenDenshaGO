@@ -14,7 +14,7 @@ check('default scene renderer is WebGL with an automatic Canvas fallback',()=>{a
 change(el('renderBackend'),'canvas');check('Canvas selection is saved locally without changing route JSON',()=>{const saved=JSON.parse(w.localStorage.getItem('rail-render'));assert.equal(saved.backend,'canvas');assert.equal(run('renderSettings.backend'),'canvas');assert.ok(!('backend' in snapshot()))});
 change(el('renderBackend'),'auto');check('switching back enables WebGL preference and invalidates the paused-frame cache',()=>{assert.equal(JSON.parse(w.localStorage.getItem('rail-render')).backend,'auto');assert.equal(run('idleFrame'),'')});
 check('seven display titles keep the route names used by audio and saves',()=>{
- const names={e235:'JR山手線',jr223_2000:'JR京都˙琵琶湖˙湖西線',c341:'台北捷運板南線',hsr:'台灣高鐵西部走廊',e353:'JR富士回遊',toei5500:'都營地下鐵淺草線',krtc:'高雄捷運紅線'};
+ const names={e235:'JR山手線',jr223_2000:'JR京都˙琵琶湖˙湖西線',c341:'台北捷運板南線',e353:'JR富士回遊',toei5500:'都營地下鐵淺草線',krtc:'高雄捷運紅線'};
  let changed=0;
  for(const file of fs.readdirSync(root+'../routes').filter(f=>f.endsWith('.json'))){
   const line=JSON.parse(fs.readFileSync(root+'../routes/'+file,'utf8'));
@@ -22,7 +22,7 @@ check('seven display titles keep the route names used by audio and saves',()=>{
   assert.equal(display,names[line.recommended_train]??line.name);
   if(display!==line.name)changed++;
  }
- assert.equal(changed,7);assert.equal(run("routeTitle('自訂富士回遊')"),'自訂富士回遊');
+ assert.equal(changed,6);assert.equal(run("routeTitle('台灣高鐵 南港至左營 簡化版')"),'台灣高鐵西部走廊（2027年3月14日終止）');assert.equal(run("routeTitle('自訂富士回遊')"),'自訂富士回遊');
 });
 check('GPU preference and render controls are local only',()=>{
  change(el('gpuPreference'),'low-power');change(el('renderAdaptive'),'off');change(el('renderAA'),'off');

@@ -8,7 +8,7 @@ from test_v0312 import sheltered
 
 
 def visibility(enabled=True,mode='custom',period=10):
-    return dict(enabled=enabled,mode=mode,period_seconds=period,
+    return dict(enabled=enabled,mode=mode,pattern="cycle",period_seconds=period,
                 ranges={k:dict(min_m=100,max_m=500) for k in PRESETS})
 
 

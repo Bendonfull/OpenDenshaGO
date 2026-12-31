@@ -1,6 +1,6 @@
 """OpenDenshaGO prototype: all geometry, train dynamics and scoring in Python/SI units."""
 from __future__ import annotations
-import bisect, copy, math, random
+import bisect, copy, math, random, time
 from braking import BrakeAdvisor, effective_deceleration
 from route_gradients import validate_downhill
 from dynamic_signals import SignalController
@@ -627,6 +627,7 @@ def continue_service(game,action='turnback',*,progress=None):
         direction='backward' if direction=='forward' else 'forward'
         start=game.route.stations[-1].get('station_id')
     new=create_game(data,game.train_id,game.mode,direction,start,progress=progress,record_detail=game.driving_results.detail,service_clock=game.route.start_time+max(game.t,game.release))
+    new.sky_epoch=game.sky_epoch
     new.run_id=game.run_id
     score=game.driving_results.report(game)['score']
     new.prior_report_count=game.prior_report_count+int(not game.auto_used)
@@ -677,6 +678,7 @@ class Game:
             side=stopping_side(station.get('station_scene'), route.direction) or station['platform_side_'+route.direction]
             if not restoring:station['platform_side']=random.choice(('left','right')) if side=='random' else side
         self.door_side=None
+        self.sky_epoch=int(time.time())
         self.journal=EventJournal()
         self.driving_results=DrivingResults()
         self.run_id=self.journal.session_id
@@ -1162,7 +1164,7 @@ class Game:
         return dict(autopilot=self.autopilot and not self.done,auto_used=self.auto_used,
                     auto_status=self.auto_status if self.autopilot and not self.done else '',
                     departure=departure,traffic=self.world.state(),result_summary=summary,mission=mission,record_detail=self.driving_results.detail,
-                    history_error=self.history_error,traction=traction,environment=self.environment.state(traction['wheel_slip']),prediction_lightweight=self.environment.lightweight,prediction_updating=self.prediction_planner.busy,environment_schedule_warning=self.environment_schedule_warning,schedule_adjustments=getattr(self,'schedule_adjustments',[]),safety=self.safety.state(curve=self.mode=='simple'),safety_brake_level=self.safety.brake_level,safety_emergency=self.safety.emergency,effective_notch=-brake if brake else power,effective_emergency=effective_emergency,can_resume_obstruction=bool(self.failure and self.failure['kind']=='track_obstruction_collision'),incident_score=self.incidents.score_delta,operational_events=self.incidents.state(),service_station_updates=list(self.incidents.station_updates.values()),wayside=wayside,signal_overrides=overrides,signal_override_until=dict(getattr(self,"signal_override_until",{})),terminal_station=self.terminal_station,session_id=self.journal.session_id,event_seq=self.journal.seq,announcements=self.route.announcements,start_station_id=getattr(self.route,'start_station_id',None),player_trip=self.route.data.get('_active_trip'),service_start_time=self.route.start_time,run_number=getattr(self,'run_number',1),can_continue=not self.trip.get('special') and self.done and not self.failure and bool(self.results) and not self.results[-1].get('missed') and not self.results[-1].get('passed'),is_loop=bool(self.route.data.get('loop')),can_lap=bool(self.route.data.get('loop')) and getattr(self.route,'loop_seam',True),s=self.s,speed=self.v*3.6,clock=self.route.start_time+self.t,elapsed=self.t,
+                    history_error=self.history_error,traction=traction,environment=self.environment.state(traction['wheel_slip']),prediction_lightweight=self.environment.lightweight,prediction_updating=self.prediction_planner.busy,environment_schedule_warning=self.environment_schedule_warning,schedule_adjustments=getattr(self,'schedule_adjustments',[]),safety=self.safety.state(curve=self.mode=='simple'),safety_brake_level=self.safety.brake_level,safety_emergency=self.safety.emergency,effective_notch=-brake if brake else power,effective_emergency=effective_emergency,can_resume_obstruction=bool(self.failure and self.failure['kind']=='track_obstruction_collision'),incident_score=self.incidents.score_delta,operational_events=self.incidents.state(),service_station_updates=list(self.incidents.station_updates.values()),wayside=wayside,signal_overrides=overrides,signal_override_until=dict(getattr(self,"signal_override_until",{})),terminal_station=self.terminal_station,session_id=self.journal.session_id,event_seq=self.journal.seq,announcements=self.route.announcements,start_station_id=getattr(self.route,'start_station_id',None),player_trip=self.route.data.get('_active_trip'),service_start_time=self.route.start_time,run_number=getattr(self,'run_number',1),can_continue=not self.trip.get('special') and self.done and not self.failure and bool(self.results) and not self.results[-1].get('missed') and not self.results[-1].get('passed'),is_loop=bool(self.route.data.get('loop')),can_lap=bool(self.route.data.get('loop')) and getattr(self.route,'loop_seam',True),s=self.s,speed=self.v*3.6,clock=self.route.start_time+self.t,elapsed=self.t,sky_epoch=self.sky_epoch,
             notch=self.notch,emergency=self.emergency,paused=self.paused,reverse=self.reverse,
             game_mode=self.mode,train_id=self.train_id,service_direction=self.route.direction,
             mainline=self.route.track_network.at(self.s,self.route.direction),

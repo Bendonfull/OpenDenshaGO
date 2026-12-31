@@ -225,7 +225,7 @@ function update(scene,s,now){
  const prefix=route.terrain_sides?.count?'路線含側向高程':'路線中心線高程';
  const error=()=>{status.textContent=prefix+' · 背景讀取失敗，可重試';reset();last=s;retry=performance.now()+60000;};
  try{
-  worker??=new Worker('landscape_worker.js?v=0.5.0.2');
+  worker??=new Worker('landscape_worker.js?v=0.5.0.3');
   const rows=[],start=Math.max(scene.first,Math.floor((s-90)/12)*12),end=Math.min(scene.last,s+1590);
   for(let i=start;i<end+12;i+=12){
    const v=Math.min(end,i),p=scene.sample(v),edges=scene.crossSection(v).edges;

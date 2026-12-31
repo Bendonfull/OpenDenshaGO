@@ -5,7 +5,7 @@ const routeTitles=new Map([
  ['JR東日本山手線（東京起終點・一圈）','JR山手線'],
  ['JR西日本 京都・琵琶湖・湖西線（新大阪→近江塩津）','JR京都˙琵琶湖˙湖西線'],
  ['台北捷運_板南線_頂埔至南港展覽館','台北捷運板南線'],
- ['台灣高鐵 南港至左營 簡化版','台灣高鐵西部走廊'],
+ ['台灣高鐵 南港至左營 簡化版','台灣高鐵西部走廊（2027年3月14日終止）'],
  ['富士回遊（新宿→河口湖）','JR富士回遊'],
  ['都營淺草線','都營地下鐵淺草線'],
  ['高雄捷運_紅線_小港至岡山','高雄捷運紅線']
@@ -76,7 +76,7 @@ async function command(command){
  }catch(e){toast(e.message);}
 }
 async function init(){try{accept(await api('init'));await window.restoreWorkshopDraft?.();await syncMode();window.RailStart?.open();await poll()}catch(e){toast(e.message)}}
-function accept(j,resetDraft=!draft){serviceRevision++;route=j.route;profile=j.profile;state=j.state;trains=j.trains||trains;window.trainModels=Object.fromEntries(Object.entries(trains).map(([k,t])=>[k,t.appearance]));if(state.mission)setClassic(state.game_mode==='classic',false);if($('train').options.length!==Object.keys(trains).length){$('train').replaceChildren();}if(!$('train').options.length){Object.entries(trains).sort((a,b)=>a[1].length-b[1].length).forEach(([id,t])=>{const o=new Option(t.name,id);$('train').add(o)})}$('train').value=state.train_id||Object.keys(trains).find(id=>trains[id].name===state.train.name)||$('train').value;renderTrainSpecs();renderServiceSchedule();renderStartStations();if(resetDraft){draft=clone(route);preview=profile;}lastResults='';$('routeName').textContent=routeTitle(route.name);window.railMedia?.accept(state,route.name);update();if(resetDraft&&window.editorAccepted)editorAccepted();if(currentTab==='editor')fillEditor();if(state.platform_warnings?.length)toast(state.platform_warnings.join('；'))}
+function accept(j,resetDraft=!draft){serviceRevision++;route=j.route;profile=j.profile;state=j.state;trains=j.trains||trains;window.trainModels=Object.fromEntries(Object.entries(trains).map(([k,t])=>[k,t.appearance]));if(state.mission)setClassic(state.game_mode==='classic',false);if($('train').options.length!==Object.keys(trains).length){$('train').replaceChildren();}if(!$('train').options.length){Object.entries(trains).sort((a,b)=>a[1].length-b[1].length).forEach(([id,t])=>{const o=new Option(t.name,id);$('train').add(o)})}$('train').value=state.train_id||Object.keys(trains).find(id=>trains[id].name===state.train.name)||$('train').value;renderTrainSpecs();renderServiceSchedule();renderStartStations();if(resetDraft){draft=clone(route);preview=profile;}lastResults='';$('routeName').textContent=routeTitle(route.name);window.railMedia?.accept(state,['台灣高鐵西部走廊（2027年3月14日終止）','台灣高鐵西部走廊（2027年3月15日起）'].includes(route.name)?'台灣高鐵 南港至左營 簡化版':route.name);update();if(resetDraft&&window.editorAccepted)editorAccepted();if(currentTab==='editor')fillEditor();if(state.platform_warnings?.length)toast(state.platform_warnings.join('；'))}
 async function poll(){if(!pollBusy&&!window.RailLoading?.busy){pollBusy=true;try{const revision=serviceRevision,result=await api('state');if(revision===serviceRevision&&(result.session_id!==state?.session_id||(result.environment?.revision??0)>=(state?.environment?.revision??0))){state={...result,service_stations:state?.service_stations};$('connection').textContent='● Python 核心已連線';update();await window.railMedia?.poll()}}catch(e){$('connection').textContent='連線中斷：請確認 Python 程式';window.railMedia?.disconnect();}finally{pollBusy=false}}setTimeout(poll,80)}
 function updateCornerGrade(s){
  const grade=s.point?.effective_grade_percent;
@@ -290,6 +290,7 @@ function render(now=performance.now()){
  // Keep the frame cap aligned to its own cadence, including on high-refresh displays.
  lastRenderTime=interval&&Number.isFinite(delta)?lastRenderTime+Math.floor((delta+0.1)/interval)*interval:now;
  let visualState=window.RailWeatherVisual?{...state,environment:RailWeatherVisual.sample(state,now)}:state;
+ if(window.RailSolar)visualState={...visualState,solar:RailSolar.frame(state,route)};
  const scene=getScenery(),s=scenePosition(now),p=scene.sample(s)||state.point,inside=!!scene.tunnelAt?.(s),shade=scene.shade(s);
  if(visualState.traffic?.enabled&&window.TrafficUI)
   visualState={...visualState,traffic:TrafficUI.frame(visualState,now)};
@@ -311,6 +312,11 @@ function render(now=performance.now()){
  const googleTunnel=googleVisible&&googleScene.tunnelView;
  const tunnelShade=googleTunnel||surfaceVisible?0:shade;
  $('viewport').classList.toggle('googleTunnel',!!googleTunnel);
+ if(googleVisible&&visualState.solar){
+  const light=visualState.solar;
+  const filter=googleTunnel?'':'brightness('+(1-.66*light.night).toFixed(3)+') sepia('+(light.warm*.29).toFixed(3)+')';
+  if($('cesium').style.filter!==filter)$('cesium').style.filter=filter;
+ }
  const layers=renderSettings.googleLayers;
  const projection=googleVisible&&Object.values(layers).some(Boolean)&&googleScene.overlayProjection(route);
  const objectsCanvas=$('googleObjectsCanvas');
@@ -331,7 +337,7 @@ function render(now=performance.now()){
  }
  const canvas=$('scene'),[c,w,h]=fitCanvas(canvas);
  window.RailLandscape?.update(scene,s,now);
- const key=state.paused||state.done?JSON.stringify([scene.landscape?.revision,serviceRevision,state.traffic?.interlocking?.changes,s,w,h,canvas.width,canvas.height,renderSettings.quality,renderSettings.backend,renderSettings.lighting,renderSettings.camera,state.train.length,state.traffic?.clock,state.wayside,stationDoorMotion?.amount,scene.structures?.active?state.clock:null,state.environment?.revision,visualState.environment?.visual_transition?now:null]):'';
+ const key=state.paused||state.done?JSON.stringify([scene.landscape?.revision,serviceRevision,state.traffic?.interlocking?.changes,s,w,h,canvas.width,canvas.height,renderSettings.quality,renderSettings.backend,renderSettings.lighting,visualState.solar?.ms,renderSettings.camera,state.train.length,state.traffic?.clock,state.wayside,stationDoorMotion?.amount,scene.structures?.active?state.clock:null,state.environment?.revision,visualState.environment?.visual_transition?now:null]):'';
  if(key&&key===idleFrame&&scene===idleScene)return;
  idleFrame=key;idleScene=scene;
  const adjust=renderSettings.adaptive&&!state.paused&&!state.done;

@@ -14,8 +14,8 @@ skipped_dwell stop_arrival results overspeed emergencies _departure_pending _dep
 _last_prediction_update terminal_station schedule_adjustments initial_passengers initial_mass_t
 environment_schedule_warning mission run_id run_number prior_report_count prior_advanced_sum
 prior_traffic_penalty prior_emergencies prior_overspeed prior_incident_score service_result_offset signal_overrides
-signal_override_until autopilot auto_used auto_status""".split()
-ENV_FIELDS = """passengers weather cursor revision visibility_config next_random_at
+signal_override_until autopilot auto_used auto_status sky_epoch""".split()
+ENV_FIELDS = """passengers weather cursor revision visibility_config visibility_seed visibility_since next_random_at
 weather_history last_exchange exchanges""".split()
 SAFETY_FIELDS = """brake_level emergency reason status ack_target ack_deadline interventions
 emergency_interventions last_reason beacon_memory last_beacon""".split()
